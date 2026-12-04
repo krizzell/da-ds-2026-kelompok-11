@@ -1,8 +1,9 @@
+// Halaman mandiri untuk Pusat HKBP.
 import { useEffect, useMemo, useState } from 'react'
 import { Award, BrainCircuit, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
-import { getMlMetrics, getMlOpsi, pesanErrorAnalitik, predictPelean } from '../api/analyticsApi'
-import { ActualVsPredicted, ClickableBars, ResidualChart } from '../components/charts/AdvancedCharts'
-import { formatCompactRupiah, formatRupiah } from '../utils/formatters'
+import { getMlMetrics, getMlOpsi, pesanErrorAnalitik, predictPelean } from '../../api/analyticsApi'
+import { ActualVsPredicted, ClickableBars, ResidualChart } from '../../components/charts/AdvancedCharts'
+import { formatCompactRupiah, formatRupiah } from '../../utils/formatters'
 
 const Panel = ({ title, subtitle, children, badge }) => (
   <section className="bg-surface rounded-2xl border border-line p-4 sm:p-5 shadow-xs">

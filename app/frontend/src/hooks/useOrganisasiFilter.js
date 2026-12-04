@@ -5,7 +5,7 @@
  * - Pruning berantai 3 level
  * - Batas maksimal 6 item
  * - Deteksi level perbandingan & induk yang tidak ikut
- * - Role-based locking (Super Admin, Admin Distrik, Admin Huria)
+ * - Role-based locking (Pusat HKBP, Admin Distrik, Huria)
  * - Sinkronisasi URL dua arah & debounce query 300ms
  */
 
@@ -28,9 +28,9 @@ import { getOrganisasiOptions } from '../api/organisasiApi'
 
 export function useOrganisasiFilter({ user = null, liveWilayahData = null, initialParams = null } = {}) {
   // 1. Role & Locks State
-  const userRole = (user?.role || 'superadmin').toLowerCase()
+  const userRole = (user?.role || '').toLowerCase()
   const isDistrikAdmin = userRole === 'admin_distrik'
-  const isHuriaAdmin = userRole === 'admin_huria' || userRole === 'admin'
+  const isHuriaAdmin = userRole === 'huria' || userRole === 'admin_huria' || userRole === 'admin'
 
   const locks = useMemo(
     () => ({
@@ -103,7 +103,7 @@ export function useOrganisasiFilter({ user = null, liveWilayahData = null, initi
           setSelectedState((prev) => {
             const next = { ...prev }
 
-            // Untuk Admin Huria: Kunci strictly ke Huria milik admin
+            // Untuk Huria: Kunci strictly ke Huria milik admin
             if (isHuriaAdmin && huriaOpts.length > 0) {
               const matchedHuria = huriaOpts.find(
                 (h) =>

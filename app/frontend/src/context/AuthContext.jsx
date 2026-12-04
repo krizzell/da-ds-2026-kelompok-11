@@ -1,31 +1,45 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { loginApi, getMeApi } from '../api/authApi'
+import { normalizeUser, ROLE_PUSAT, ROLE_HURIA } from '../auth/roles'
 
 const AuthContext = createContext(null)
 
+function cachedUser() {
+  try {
+    if (!localStorage.getItem('hkbp_token')) return null
+    return normalizeUser(JSON.parse(localStorage.getItem('hkbp_user') || 'null'))
+  } catch {
+    return null
+  }
+}
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('hkbp_user')
-    return saved ? JSON.parse(saved) : null
-  })
+  const [user, setUser] = useState(cachedUser)
   const [token, setToken] = useState(() => localStorage.getItem('hkbp_token') || null)
+  const [checkingSession, setCheckingSession] = useState(() => !!localStorage.getItem('hkbp_token'))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  // Automatically refresh user metadata from backend on mount if logged in
   useEffect(() => {
-    if (token) {
-      getMeApi()
-        .then((data) => {
-          if (data?.user) {
-            setUser(data.user)
-            localStorage.setItem('hkbp_user', JSON.stringify(data.user))
-          }
-        })
-        .catch(() => {
-          // Keep cached user if network fails
-        })
-    }
+    if (!token) return
+    let cancelled = false
+    getMeApi()
+      .then((data) => {
+        if (cancelled) return
+        const current = normalizeUser(data?.user)
+        if (!current) throw new Error('Role akun tidak dikenal')
+        setUser(current)
+        localStorage.setItem('hkbp_user', JSON.stringify(current))
+      })
+      .catch(() => {
+        if (cancelled) return
+        setUser(null)
+        setToken(null)
+        localStorage.removeItem('hkbp_user')
+        localStorage.removeItem('hkbp_token')
+      })
+      .finally(() => { if (!cancelled) setCheckingSession(false) })
+    return () => { cancelled = true }
   }, [token])
 
   const login = async (email, password) => {
@@ -33,13 +47,16 @@ export const AuthProvider = ({ children }) => {
     setError(null)
     try {
       const data = await loginApi(email, password)
-      setUser(data.user)
-      setToken(data.token)
-      localStorage.setItem('hkbp_user', JSON.stringify(data.user))
+      const current = normalizeUser(data?.user)
+      if (!current || !data?.token) throw new Error('Role atau token akun tidak valid')
+      localStorage.setItem('hkbp_user', JSON.stringify(current))
       localStorage.setItem('hkbp_token', data.token)
-      return data.user
+      setCheckingSession(false)
+      setUser(current)
+      setToken(data.token)
+      return current
     } catch (err) {
-      const msg = err.response?.data?.error || 'Email atau password salah'
+      const msg = err.response?.data?.error || err.message || 'Email atau password salah'
       setError(msg)
       throw new Error(msg)
     } finally {
@@ -50,23 +67,18 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null)
     setToken(null)
+    setCheckingSession(false)
+    setError(null)
     localStorage.removeItem('hkbp_user')
     localStorage.removeItem('hkbp_token')
   }
 
-  const isSuperAdmin = user?.role === 'SuperAdmin'
-  const isAdmin = user?.role === 'Admin'
-
+  const isPusat = user?.role === ROLE_PUSAT
+  const isHuria = user?.role === ROLE_HURIA
   const value = {
-    user,
-    token,
-    loading,
-    error,
-    login,
-    logout,
-    isAuthenticated: !!user,
-    isSuperAdmin,
-    isAdmin,
+    user, token, loading, error, login, logout, checkingSession,
+    isAuthenticated: !!token && (isPusat || isHuria),
+    isPusat, isHuria,
     huriaScope: {
       idHuria: user?.idHuria || '',
       namaHuria: user?.namaHuria || '',
@@ -74,7 +86,6 @@ export const AuthProvider = ({ children }) => {
       namaDistrik: user?.namaDistrik || '',
     },
   }
-
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

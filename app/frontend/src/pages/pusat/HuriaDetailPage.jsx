@@ -1,3 +1,4 @@
+// Halaman mandiri untuk Pusat HKBP.
 import React, { useState, useEffect, useMemo } from 'react'
 import {
   ArrowLeft,
@@ -9,20 +10,20 @@ import {
   ShieldCheck,
   Lock,
 } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
-import { useWilayahDetail } from '../hooks/useWilayahExplorer'
-import { Breadcrumb } from '../components/wilayah/Breadcrumb'
-import { StatusBadge } from '../components/wilayah/StatusBadge'
-import { HuriaTabs } from '../components/wilayah/HuriaTabs'
-import { TabRingkasan } from '../components/wilayah/tabs/TabRingkasan'
-import { TabIbadah } from '../components/wilayah/tabs/TabIbadah'
-import { TabPemasukan } from '../components/wilayah/tabs/TabPemasukan'
-import { TabAlokasi } from '../components/wilayah/tabs/TabAlokasi'
-import { TabLunggu } from '../components/wilayah/tabs/TabLunggu'
-import { TabWarta } from '../components/wilayah/tabs/TabWarta'
-import { ErrorStateWilayah } from '../components/wilayah/ErrorStateWilayah'
+import { useAuth } from '../../context/AuthContext'
+import { useWilayahDetail } from '../../hooks/useWilayahExplorer'
+import { Breadcrumb } from '../../components/wilayah/Breadcrumb'
+import { StatusBadge } from '../../components/wilayah/StatusBadge'
+import { HuriaTabs } from '../../components/wilayah/HuriaTabs'
+import { TabRingkasan } from '../../components/wilayah/tabs/TabRingkasan'
+import { TabIbadah } from '../../components/wilayah/tabs/TabIbadah'
+import { TabPemasukan } from '../../components/wilayah/tabs/TabPemasukan'
+import { TabAlokasi } from '../../components/wilayah/tabs/TabAlokasi'
+import { TabLunggu } from '../../components/wilayah/tabs/TabLunggu'
+import { TabWarta } from '../../components/wilayah/tabs/TabWarta'
+import { ErrorStateWilayah } from '../../components/wilayah/ErrorStateWilayah'
 import { Loader2 } from 'lucide-react'
-import { formatNumber } from '../lib/format'
+import { formatNumber } from '../../lib/format'
 
 /**
  * HuriaDetailPage
@@ -35,13 +36,13 @@ import { formatNumber } from '../lib/format'
  * 6. Warta Jemaat
  *
  * Kontrol Akses Role (RBAC):
- * - Super Admin: Memiliki akses membaca seluruh data di semua gereja.
- * - Admin Huria Sendiri: Memiliki akses penuh (baca semua tab + kelola data di Kelola Data Huria).
+ * - Pusat HKBP: Memiliki akses membaca seluruh data di semua gereja.
+ * - Huria Sendiri: Memiliki akses penuh (baca semua tab + kelola data di Kelola Data Huria).
  * - Admin yang membuka gereja lain: Hanya dapat membaca tab "Ringkasan" (tab detail operasional terkunci).
  */
 export function HuriaDetailPage({ idHuria, globalFilters = {}, onNavigate }) {
   const effectiveId = idHuria
-  const { isSuperAdmin, isAdmin, user } = useAuth()
+  const { isPusat, isHuria, user } = useAuth()
 
   // Ambil data detail huria
   const { detail: huria, loading, error, refetch } = useWilayahDetail('huria', effectiveId, {
@@ -50,8 +51,8 @@ export function HuriaDetailPage({ idHuria, globalFilters = {}, onNavigate }) {
 
   // Verifikasi apakah huria yang dibuka adalah huria milik admin sendiri
   const isOwnHuria = useMemo(() => {
-    if (isSuperAdmin) return true
-    if (!isAdmin || !user) return false
+    if (isPusat) return true
+    if (!isHuria || !user) return false
 
     const uHuria = (user.namaHuria || '').toLowerCase().trim()
     const hNama = (huria?.nama || '').toLowerCase().trim()
@@ -87,10 +88,10 @@ export function HuriaDetailPage({ idHuria, globalFilters = {}, onNavigate }) {
     }
 
     return false
-  }, [isSuperAdmin, isAdmin, user, effectiveId, huria])
+  }, [isPusat, isHuria, user, effectiveId, huria])
 
-  // Hak akses membaca seluruh data operasional (Super Admin atau Admin Huria setempat)
-  const canAccessAllTabs = isSuperAdmin || isOwnHuria
+  // Hak akses membaca seluruh data operasional (Pusat HKBP atau Huria setempat)
+  const canAccessAllTabs = isPusat || isOwnHuria
 
   // Baca parameter tab dari URL saat ini
   const getInitialTab = () => {
@@ -98,7 +99,7 @@ export function HuriaDetailPage({ idHuria, globalFilters = {}, onNavigate }) {
     const sp = new URLSearchParams(window.location.search)
     const t = sp.get('tab')
     const validTabs = ['ringkasan', 'ibadah', 'pemasukan', 'alokasi', 'lunggu', 'warta']
-    // Jika bukan Super Admin dan bukan gereja sendiri, hanya izinkan 'ringkasan'
+    // Jika bukan Pusat HKBP dan bukan gereja sendiri, hanya izinkan 'ringkasan'
     if (!canAccessAllTabs) return 'ringkasan'
     return validTabs.includes(t) ? t : 'ringkasan'
   }
@@ -153,7 +154,7 @@ export function HuriaDetailPage({ idHuria, globalFilters = {}, onNavigate }) {
   const breadcrumbs = useMemo(() => {
     const list = []
 
-    // Semua pengguna (Super Admin & Admin) mulai dari Wilayah HKBP
+    // Semua pengguna (Pusat HKBP & Admin) mulai dari Wilayah HKBP
     list.push({
       label: 'Wilayah HKBP',
       href: '/wilayah',
@@ -293,7 +294,7 @@ export function HuriaDetailPage({ idHuria, globalFilters = {}, onNavigate }) {
         </div>
 
 
-        {isAdmin && isOwnHuria && (
+        {isHuria && isOwnHuria && (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -343,7 +344,7 @@ export function HuriaDetailPage({ idHuria, globalFilters = {}, onNavigate }) {
               </div>
               <h3 className="text-base font-bold text-ink">Akses Data Terbatas</h3>
               <p className="text-xs text-muted max-w-md mt-1.5 mb-5 leading-relaxed">
-                Sebagai Admin Huria <strong>{user?.namaHuria || 'Gereja Anda'}</strong>, Anda hanya dapat membaca <strong>Ringkasan</strong> profil dan keuangan umum untuk <strong>{huria.nama}</strong>. Rincian data operasional bersifat privat bagi gereja setempat.
+                Sebagai Huria <strong>{user?.namaHuria || 'Gereja Anda'}</strong>, Anda hanya dapat membaca <strong>Ringkasan</strong> profil dan keuangan umum untuk <strong>{huria.nama}</strong>. Rincian data operasional bersifat privat bagi gereja setempat.
               </p>
               <button
                 type="button"

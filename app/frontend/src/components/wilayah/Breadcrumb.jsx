@@ -10,16 +10,16 @@ import { useAuth } from '../../context/AuthContext'
  * @param {Function} onNavigate (opsional, untuk SPA navigation)
  */
 export function Breadcrumb({ items = [], onNavigate, className = '' }) {
-  const { isSuperAdmin, isAdmin, user } = useAuth()
+  const { isPusat, isHuria, user } = useAuth()
 
   // Filter rekam jejak berdasarkan role:
-  // Admin Huria tidak melihat Distrik atau Resort di atas cakupannya.
+  // Huria tidak melihat Distrik atau Resort di atas cakupannya.
   // Admin Distrik tidak melihat Wilayah umum di atas distriknya jika dibatasi.
   let visibleItems = [...items]
 
-  if (isAdmin && user) {
+  if (isHuria && user) {
     if (user.namaHuria) {
-      // Potong leluhur di atas Huria jika role adalah Admin Huria
+      // Potong leluhur di atas Huria jika role adalah Huria
       const huriaIdx = visibleItems.findIndex((it) => it.level === 'huria')
       if (huriaIdx > 0) {
         visibleItems = visibleItems.slice(huriaIdx)
@@ -68,7 +68,7 @@ export function Breadcrumb({ items = [], onNavigate, className = '' }) {
                 className="inline-flex items-center gap-1 min-h-[36px] px-1.5 py-1 rounded-md text-muted hover:text-primary hover:bg-primary-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title={item.label}
               >
-                {isFirst && isSuperAdmin && <Home className="w-3.5 h-3.5 shrink-0 text-muted" aria-hidden="true" />}
+                {isFirst && isPusat && <Home className="w-3.5 h-3.5 shrink-0 text-muted" aria-hidden="true" />}
                 <span className="truncate max-w-[160px] sm:max-w-xs">{item.label}</span>
               </a>
             )}

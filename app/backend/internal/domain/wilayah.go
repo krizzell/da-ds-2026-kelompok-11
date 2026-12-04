@@ -147,7 +147,7 @@ type User struct {
 	Email       string `bson:"email" json:"email"`
 	Password    string `bson:"password" json:"password"`
 	Nama        string `bson:"nama" json:"nama"`
-	Role        string `bson:"role" json:"role"` // "Admin" | "SuperAdmin"
+	Role        string `bson:"role" json:"role"` // RolePusatHKBP | RoleHuria (legacy values normalized on read)
 	IdHuria     string `bson:"idHuria,omitempty" json:"idHuria,omitempty"`
 	NamaHuria   string `bson:"namaHuria,omitempty" json:"namaHuria,omitempty"`
 	NamaResort  string `bson:"namaResort,omitempty" json:"namaResort,omitempty"`

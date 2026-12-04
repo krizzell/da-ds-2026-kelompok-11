@@ -46,8 +46,8 @@ export const FilterControls = ({
   showOrgFilter = true,
   showTimeFilter = true,
 }) => {
-  const { isSuperAdmin, isAdmin, user } = useAuth()
-  const canFilterOrg = showOrgFilter && isSuperAdmin
+  const { isPusat, isHuria, user } = useAuth()
+  const canFilterOrg = showOrgFilter && isPusat
   const containerRef = useRef(null)
 
   // Track which dropdown panel is open: null | 'distrik' | 'resort' | 'huria' | 'periode'
@@ -184,7 +184,7 @@ export const FilterControls = ({
 
   // Reset filters
   const handleReset = () => {
-    if (isSuperAdmin) {
+    if (isPusat) {
       onFilterChange({
         distrik: '',
         resort: '',
@@ -257,10 +257,10 @@ export const FilterControls = ({
             </label>
             <button
               type="button"
-              disabled={isAdmin}
+              disabled={isHuria}
               onClick={() => setOpenDropdown(openDropdown === 'distrik' ? null : 'distrik')}
               className={`w-full h-10 px-3 rounded-xl border text-xs font-medium flex items-center justify-between transition-all outline-none ${
-                isAdmin
+                isHuria
                   ? 'bg-canvas text-muted cursor-not-allowed border-line'
                   : openDropdown === 'distrik'
                   ? 'border-primary ring-2 ring-primary-400/30 bg-surface text-ink'
@@ -271,7 +271,7 @@ export const FilterControls = ({
                 {getTriggerLabel(selectedDistriks, distrikList.length)}
               </span>
               <div className="flex items-center gap-1 shrink-0 ml-1">
-                {isAdmin ? (
+                {isHuria ? (
                   <Lock className="w-3.5 h-3.5 text-muted" />
                 ) : (
                   <ChevronDown
@@ -284,7 +284,7 @@ export const FilterControls = ({
             </button>
 
             {/* Distrik Menu Panel */}
-            {openDropdown === 'distrik' && !isAdmin && (
+            {openDropdown === 'distrik' && !isHuria && (
               <div className="absolute left-0 top-full mt-2 min-w-[220px] max-w-[300px] w-full bg-surface rounded-2xl shadow-xl border border-line p-2 z-50 animate-in fade-in duration-100">
                 <div className="p-2 border-b border-line flex items-center justify-between text-xs font-bold text-primary">
                   <span>Pilih Distrik</span>
@@ -329,10 +329,10 @@ export const FilterControls = ({
             </label>
             <button
               type="button"
-              disabled={isAdmin}
+              disabled={isHuria}
               onClick={() => setOpenDropdown(openDropdown === 'resort' ? null : 'resort')}
               className={`w-full h-10 px-3 rounded-xl border text-xs font-medium flex items-center justify-between transition-all outline-none ${
-                isAdmin
+                isHuria
                   ? 'bg-canvas text-muted cursor-not-allowed border-line'
                   : openDropdown === 'resort'
                   ? 'border-primary ring-2 ring-primary-400/30 bg-surface text-ink'
@@ -343,7 +343,7 @@ export const FilterControls = ({
                 {getTriggerLabel(selectedResorts, availableResorts.length)}
               </span>
               <div className="flex items-center gap-1 shrink-0 ml-1">
-                {isAdmin ? (
+                {isHuria ? (
                   <Lock className="w-3.5 h-3.5 text-muted" />
                 ) : (
                   <ChevronDown
@@ -356,7 +356,7 @@ export const FilterControls = ({
             </button>
 
             {/* Resort Menu Panel */}
-            {openDropdown === 'resort' && !isAdmin && (
+            {openDropdown === 'resort' && !isHuria && (
               <div className="absolute left-0 top-full mt-2 min-w-[220px] max-w-[300px] w-full bg-surface rounded-2xl shadow-xl border border-line p-2 z-50 animate-in fade-in duration-100">
                 <div className="p-2 border-b border-line flex items-center justify-between text-xs font-bold text-primary">
                   <span>Pilih Resort</span>
@@ -401,10 +401,10 @@ export const FilterControls = ({
             </label>
             <button
               type="button"
-              disabled={isAdmin}
+              disabled={isHuria}
               onClick={() => setOpenDropdown(openDropdown === 'huria' ? null : 'huria')}
               className={`w-full h-10 px-3 rounded-xl border text-xs font-medium flex items-center justify-between transition-all outline-none ${
-                isAdmin
+                isHuria
                   ? 'bg-canvas text-muted cursor-not-allowed border-line'
                   : openDropdown === 'huria'
                   ? 'border-primary ring-2 ring-primary-400/30 bg-surface text-ink'
@@ -415,7 +415,7 @@ export const FilterControls = ({
                 {getTriggerLabel(selectedHurias, availableHurias.length)}
               </span>
               <div className="flex items-center gap-1 shrink-0 ml-1">
-                {isAdmin ? (
+                {isHuria ? (
                   <Lock className="w-3.5 h-3.5 text-muted" />
                 ) : (
                   <ChevronDown
@@ -428,7 +428,7 @@ export const FilterControls = ({
             </button>
 
             {/* Huria Menu Panel */}
-            {openDropdown === 'huria' && !isAdmin && (
+            {openDropdown === 'huria' && !isHuria && (
               <div className="absolute left-0 top-full mt-2 min-w-[220px] max-w-[300px] w-full bg-surface rounded-2xl shadow-xl border border-line p-2 z-50 animate-in fade-in duration-100">
                 <div className="p-2 border-b border-line flex items-center justify-between text-xs font-bold text-primary">
                   <span>Pilih Huria</span>

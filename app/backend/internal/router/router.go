@@ -2,6 +2,7 @@ package router
 
 import (
 	"HKBP/internal/config"
+	"HKBP/internal/domain"
 	"HKBP/internal/handler"
 	"HKBP/internal/middleware"
 	"net/http"
@@ -52,8 +53,8 @@ func New(
 	_ = r.SetTrustedProxies(nil)
 	r.Use(corsMiddleware(cfg))
 
-	superAdmin := middleware.RequireRole(cfg, "SUPER_ADMIN", "SuperAdmin")
-	operator := middleware.RequireRole(cfg, "Admin", "SuperAdmin", "SUPER_ADMIN")
+	pusat := middleware.RequireRole(cfg, domain.RolePusatHKBP)
+	operator := middleware.RequireRole(cfg, domain.RoleHuria, domain.RolePusatHKBP)
 
 	api := r.Group("/api")
 	{
@@ -77,49 +78,49 @@ func New(
 				analyticsGroup.POST("/correlation", analytics.Correlation)
 				analyticsGroup.POST("/drop", analytics.Drop)
 
-				analyticsGroup.GET("/dw/ringkasan", superAdmin, analytics.DwRingkasan)
+				analyticsGroup.GET("/dw/ringkasan", pusat, analytics.DwRingkasan)
 				analyticsGroup.GET("/dw/cube", analytics.DwCube)
 				analyticsGroup.GET("/dw/aliran", analytics.DwAliran)
 				analyticsGroup.GET("/dw/sesi", analytics.DwSesi)
 				analyticsGroup.GET("/dw/kategori", analytics.DwKategori)
 				analyticsGroup.GET("/dw/kewajiban", analytics.DwKewajiban)
-				analyticsGroup.POST("/dw/refresh", superAdmin, analytics.DwRefresh)
+				analyticsGroup.POST("/dw/refresh", pusat, analytics.DwRefresh)
 
 				analyticsGroup.GET("/ml/metrics", analytics.MlMetrics)
 				analyticsGroup.GET("/ml/opsi", analytics.MlOpsi)
 				analyticsGroup.POST("/ml/predict", analytics.MlPredict)
 			}
 
-			// Distrik CRUD (tulis: SuperAdmin)
+			// Distrik CRUD (tulis: Pusat HKBP)
 			distrikGroup := secured.Group("/distrik")
 			{
 				distrikGroup.GET("", distrik.GetAll)
 				distrikGroup.GET("/:id", distrik.GetByID)
-				distrikGroup.POST("", superAdmin, distrik.Create)
-				distrikGroup.PUT("/:id", superAdmin, distrik.Update)
-				distrikGroup.DELETE("/:id", superAdmin, distrik.Delete)
+				distrikGroup.POST("", pusat, distrik.Create)
+				distrikGroup.PUT("/:id", pusat, distrik.Update)
+				distrikGroup.DELETE("/:id", pusat, distrik.Delete)
 			}
 
-			// Resort CRUD (tulis: SuperAdmin)
+			// Resort CRUD (tulis: Pusat HKBP)
 			resortGroup := secured.Group("/resort")
 			{
 				resortGroup.GET("", resort.GetAll)
 				resortGroup.GET("/:id", resort.GetByID)
-				resortGroup.POST("", superAdmin, resort.Create)
-				resortGroup.PUT("/:id", superAdmin, resort.Update)
-				resortGroup.DELETE("/:id", superAdmin, resort.Delete)
+				resortGroup.POST("", pusat, resort.Create)
+				resortGroup.PUT("/:id", pusat, resort.Update)
+				resortGroup.DELETE("/:id", pusat, resort.Delete)
 			}
 
-			// Wilayah & Seeder (operasi destruktif: SuperAdmin saja)
+			// Wilayah & Seeder (operasi destruktif: Pusat HKBP saja)
 			secured.GET("/wilayah", wilayah.GetAll)
-			secured.POST("/wilayah/sync", superAdmin, wilayah.SyncTree)
-			secured.POST("/seeder/reset", superAdmin, wilayah.ResetSeeder)
+			secured.POST("/wilayah/sync", pusat, wilayah.SyncTree)
+			secured.POST("/seeder/reset", pusat, wilayah.ResetSeeder)
 
 			// Huria CRUD & operasional keuangan
 			huriaGroup := secured.Group("/huria")
 			{
 				huriaGroup.GET("", huria.GetAll)
-				huriaGroup.POST("", superAdmin, huria.Create)
+				huriaGroup.POST("", pusat, huria.Create)
 
 				huriaItem := huriaGroup.Group("/:id")
 				{
@@ -133,16 +134,16 @@ func New(
 					})
 
 					huriaItem.PUT("", operator, func(c *gin.Context) {
-						if middleware.IsSuperAdmin(c) {
+						if middleware.IsPusatHKBP(c) {
 							huria.Update(c)
 							return
 						}
 						wilayah.UpdateHuria(c)
 					})
 
-					huriaItem.DELETE("", superAdmin, huria.Delete)
+					huriaItem.DELETE("", pusat, huria.Delete)
 
-					// Operasional: Admin Huria (dibatasi ke Huria miliknya oleh service) atau SuperAdmin
+					// Operasional: Huria (dibatasi ke Huria miliknya oleh service) atau Pusat HKBP
 					huriaItem.POST("/pemasukan", operator, wilayah.AddPemasukan)
 					huriaItem.PUT("/pemasukan/:idTransaksi", operator, wilayah.UpdatePemasukan)
 					huriaItem.DELETE("/pemasukan/:idTransaksi", operator, wilayah.DeletePemasukan)

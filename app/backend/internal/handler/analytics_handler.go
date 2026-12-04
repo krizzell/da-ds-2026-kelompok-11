@@ -41,7 +41,7 @@ func (h *AnalyticsHandler) proxy(method, path string, scoped bool) gin.HandlerFu
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Payload analitik tidak dapat dibaca"})
 				return
 			}
-			if scoped && !middleware.IsSuperAdmin(c) {
+			if scoped && !middleware.IsPusatHKBP(c) {
 				claims, ok := middleware.ClaimsFrom(c)
 				if !ok || strings.TrimSpace(claims.IdHuria) == "" {
 					c.JSON(http.StatusForbidden, gin.H{"error": "Akun belum memiliki cakupan Huria untuk analitik"})
@@ -85,7 +85,7 @@ func (h *AnalyticsHandler) proxy(method, path string, scoped bool) gin.HandlerFu
 			return
 		}
 
-		if scoped && method == http.MethodGet && response.StatusCode >= 200 && response.StatusCode < 300 && !middleware.IsSuperAdmin(c) {
+		if scoped && method == http.MethodGet && response.StatusCode >= 200 && response.StatusCode < 300 && !middleware.IsPusatHKBP(c) {
 			claims, ok := middleware.ClaimsFrom(c)
 			if !ok || strings.TrimSpace(claims.IdHuria) == "" {
 				c.JSON(http.StatusForbidden, gin.H{"error": "Akun belum memiliki cakupan Huria untuk analitik"})
@@ -157,7 +157,7 @@ func (h *AnalyticsHandler) Correlation(c *gin.Context) {
 func (h *AnalyticsHandler) Drop(c *gin.Context) { h.proxy(http.MethodPost, "/drop", true)(c) }
 
 // --- Warehouse: admin mendapatkan hasil yang disaring server berdasarkan JWT.
-// Ringkasan bersifat global dan hanya diizinkan untuk SuperAdmin pada router.
+// Ringkasan bersifat global dan hanya diizinkan untuk Pusat HKBP pada router.
 func (h *AnalyticsHandler) DwRingkasan(c *gin.Context) {
 	h.proxy(http.MethodGet, "/dw/ringkasan", false)(c)
 }

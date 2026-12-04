@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   Menu,
   Search,
@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 
 export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dashboard', onOpenMobileSidebar }) => {
-  const { user, logout, isSuperAdmin } = useAuth()
+  const { user, logout } = useAuth()
   const [resetting, setResetting] = useState(false)
   const [message, setMessage] = useState(null)
   const [showUserDropdown, setShowUserDropdown] = useState(false)
@@ -31,10 +31,7 @@ export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dash
   }
 
   // Active scope text
-  const huriaCount = (wilayahData[0]?.Pusat?.Distrik || []).reduce((sum, d) => sum + (d.Resort || []).reduce((n, r) => n + (r.Huria || []).length, 0), 0)
-  const scopeChipText = isSuperAdmin
-    ? `PUSAT · ${huriaCount} Huria`
-    : `${user?.namaHuria || 'Huria'} · ${user?.namaDistrik || 'Distrik'}`
+  const scopeChipText = `${user?.namaHuria || 'Huria'} · ${user?.namaDistrik || 'Distrik'}`
 
   return (
     <header className="h-16 bg-surface border-b border-line flex items-center justify-between px-6 lg:px-8 w-full sticky top-0 z-30 font-sans shadow-2xs">
@@ -51,7 +48,7 @@ export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dash
 
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs sm:text-sm">
-          <span className="text-muted font-medium">Ruang kerja</span>
+          <span className="text-muted font-medium">Huria</span>
           <span className="text-line select-none font-bold">/</span>
           <span className="text-ink font-bold">{activeTabTitle}</span>
         </div>
@@ -150,7 +147,7 @@ export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dash
                     {user?.email}
                   </div>
                   <div className="mt-1 text-[10px] font-bold text-primary uppercase tracking-wide">
-                    {isSuperAdmin ? 'Super Admin' : 'Admin Huria'}
+                    Huria
                   </div>
                 </div>
 

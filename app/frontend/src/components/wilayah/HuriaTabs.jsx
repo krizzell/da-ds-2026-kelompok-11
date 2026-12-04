@@ -19,7 +19,7 @@ import {
  * 6. Warta Jemaat
  *
  * Menerapkan kontrol akses role:
- * - Super Admin & Admin gereja sendiri: Dapat mengakses seluruh tab.
+ * - Pusat HKBP & Admin gereja sendiri: Dapat mengakses seluruh tab.
  * - Admin yang membuka gereja lain: Hanya dapat mengakses tab "Ringkasan" (tab lain terkunci).
  */
 export function HuriaTabs({

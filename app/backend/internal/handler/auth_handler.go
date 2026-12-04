@@ -76,6 +76,11 @@ func (h *AuthHandler) Me(c *gin.Context) {
 	}
 
 	userCopy := *user
+	userCopy.Role = domain.NormalizeRole(userCopy.Role)
+	if userCopy.Role == "" || (userCopy.Role == domain.RoleHuria && userCopy.IdHuria == "") || userCopy.Role != claims.Role || userCopy.IdHuria != claims.IdHuria {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Role atau cakupan akun berubah; silakan login kembali"})
+		return
+	}
 	userCopy.Password = ""
 	c.JSON(http.StatusOK, gin.H{"user": userCopy})
 }

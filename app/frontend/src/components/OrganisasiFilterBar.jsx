@@ -569,12 +569,12 @@ export function OrganisasiFilterBar({ filterState }) {
         </button>
       </div>
 
-      {/* Banner Khusus Admin Huria Terkunci */}
+      {/* Banner Khusus Huria Terkunci */}
       {locks.huria && (
         <div className="flex items-center gap-2.5 p-3 rounded-xl bg-primary-50 border border-primary-200 text-xs text-primary-950 font-medium animate-fadeIn">
           <Lock className="w-4 h-4 text-primary shrink-0" />
           <span>
-            <strong>Otoritas Admin Huria:</strong> Filter wilayah terkunci pada gereja Anda. Visualisasi dan komparasi difokuskan khusus pada data gereja sendiri.
+            <strong>Otoritas Huria:</strong> Filter wilayah terkunci pada gereja Anda. Visualisasi dan komparasi difokuskan khusus pada data gereja sendiri.
           </span>
         </div>
       )}
