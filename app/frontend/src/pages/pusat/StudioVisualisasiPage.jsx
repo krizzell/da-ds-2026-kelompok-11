@@ -1,3 +1,4 @@
+// Halaman mandiri untuk Pusat HKBP.
 /**
  * @file StudioVisualisasiPage.jsx
  * Halaman Studio Visualisasi & Komparasi Data HKBP.
@@ -10,7 +11,7 @@
  */
 
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   Download,
   Settings2,
@@ -31,8 +32,8 @@ import {
   ArrowDown,
   Info,
 } from 'lucide-react'
-import { formatRupiah, formatCompactRupiah, exportToCSV } from '../utils/formatters'
-import { exportVisualisasiToExcel } from '../utils/excelExporter'
+import { formatRupiah, formatCompactRupiah, exportToCSV } from '../../utils/formatters'
+import { exportVisualisasiToExcel } from '../../utils/excelExporter'
 import {
   SvgBarChart,
   SvgLineChart,
@@ -45,12 +46,12 @@ import {
   SvgHorizontalBarChart,
   SvgBoxPlotChart,
   SvgHeatmapChart,
-} from '../components/charts/InteractiveCharts'
-import { getAvailableChartTypeIds } from '../lib/chartRecommendations'
-import { useOrganisasiFilter } from '../hooks/useOrganisasiFilter'
-import { OrganisasiFilterBar } from '../components/OrganisasiFilterBar'
-import { PeriodeFilter } from '../components/PeriodeFilter'
-import { resolvePeriod } from '../lib/periodeRange'
+} from '../../components/charts/InteractiveCharts'
+import { getAvailableChartTypeIds } from '../../lib/chartRecommendations'
+import { useOrganisasiFilter } from '../../hooks/useOrganisasiFilter'
+import { OrganisasiFilterBar } from '../../components/OrganisasiFilterBar'
+import { PeriodeFilter } from '../../components/PeriodeFilter'
+import { resolvePeriod } from '../../lib/periodeRange'
 
 const CHART_PALETTE = [
     'var(--color-chart-1)',
@@ -321,13 +322,13 @@ export const StudioVisualisasiPage = ({ wilayahData = [], filters = {}, onFilter
     }
   }, [distriks])
 
-  const isAdmin = ['admin', 'admin_huria'].includes((user?.role || '').toLowerCase())
+  const isHuria = (user?.role || '').toUpperCase() === 'HURIA'
 
   // 2. Entitas Pembanding dari organisasiFilter
   const comparisonLevel = organisasiFilter.level || 'huria'
 
   const comparedEntities = useMemo(() => {
-    if (isAdmin) {
+    if (isHuria) {
       const huriaName = user?.namaHuria || 'HKBP Sudirman'
       const huriaId = user?.idHuria || 'H-1.1.1'
       const matchedHurias = allHurias.filter(
@@ -398,7 +399,7 @@ export const StudioVisualisasiPage = ({ wilayahData = [], filters = {}, onFilter
       })
     }
     return []
-  }, [isAdmin, user, allHurias, allResorts, allDistriks, organisasiFilter.items, organisasiFilter.level])
+  }, [isHuria, user, allHurias, allResorts, allDistriks, organisasiFilter.items, organisasiFilter.level])
 
   // 3. Satu sumber kebenaran periode untuk grafik, tabel, CSV, dan Python.
   // Tahun: 1 tahun -> 12 bulan, range tahun -> per tahun.
@@ -734,19 +735,19 @@ export const StudioVisualisasiPage = ({ wilayahData = [], filters = {}, onFilter
         <div>
           <div className="text-xs font-bold text-muted tracking-wider uppercase mb-1 flex items-center gap-1.5">
             <span>HKBP · Studio Analisis & Visualisasi</span>
-            {(user?.role || '').toLowerCase() === 'admin' && (
+            {(user?.role || '').toUpperCase() === 'HURIA' && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
-                {user?.namaHuria || 'Admin Huria'}
+                {user?.namaHuria || 'Huria'}
               </span>
             )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-            {(user?.role || '').toLowerCase() === 'admin'
+            {(user?.role || '').toUpperCase() === 'HURIA'
               ? `Visualisasi Data ${user?.namaHuria || 'Gereja'}`
               : 'Visualisasi & Komparasi Data'}
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-0.5">
-            {(user?.role || '').toLowerCase() === 'admin'
+            {(user?.role || '').toUpperCase() === 'HURIA'
               ? `Analisis tren penerimaan, formula sentralisasi 55% & 45%, serta kehadiran jemaat khusus untuk ${user?.namaHuria || 'gereja Anda'}.`
               : 'Bandingkan data antar distrik, resort, atau huria berdasarkan filter wilayah dan waktu secara akurat.'}
           </p>
@@ -764,7 +765,7 @@ export const StudioVisualisasiPage = ({ wilayahData = [], filters = {}, onFilter
       {/* 2. WORKSPACE: LINGKUP WILAYAH (KIRI) & ANALISIS (KANAN) */}
       <div className="grid grid-cols-1 lg:grid-cols-10 gap-5 items-start">
         <aside className="min-w-0 lg:col-span-3">
-          {!isAdmin ? (
+          {!isHuria ? (
             <OrganisasiFilterBar filterState={organisasiFilter} />
           ) : (
             <div className="bg-surface rounded-2xl border border-line p-5 sm:p-6 shadow-xs w-full">
@@ -823,7 +824,7 @@ export const StudioVisualisasiPage = ({ wilayahData = [], filters = {}, onFilter
                 <span className="text-sm font-bold text-ink">
                   Parameter Visualisasi
                 </span>
-                {isAdmin && (
+                {isHuria && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-50 text-primary border border-primary-100">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     {user?.namaHuria || 'Huria Anda'}

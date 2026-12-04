@@ -285,7 +285,7 @@ export const LoginPage = () => {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Shield className="w-4 h-4 text-primary shrink-0" />
                   <span className="text-xs font-semibold truncate">
-                    Super Admin (Kantor Pusat)
+                    Pusat HKBP
                   </span>
                 </div>
                 <span className="text-[11px] text-muted font-mono shrink-0 ml-2">
@@ -301,7 +301,7 @@ export const LoginPage = () => {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Building className="w-4 h-4 text-primary shrink-0" />
                   <span className="text-xs font-semibold truncate">
-                    Admin Huria (HKBP Sudirman Jakarta)
+                    Huria (HKBP Sudirman Jakarta)
                   </span>
                 </div>
                 <span className="text-[11px] text-muted font-mono shrink-0 ml-2">
@@ -317,7 +317,7 @@ export const LoginPage = () => {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Building className="w-4 h-4 text-primary shrink-0" />
                   <span className="text-xs font-semibold truncate">
-                    Admin Huria (HKBP Pearaja Tarutung)
+                    Huria (HKBP Pearaja Tarutung)
                   </span>
                 </div>
                 <span className="text-[11px] text-muted font-mono shrink-0 ml-2">

@@ -1,17 +1,18 @@
+// Halaman mandiri untuk Pusat HKBP.
 import React, { useMemo } from 'react'
-import { useAuth } from '../context/AuthContext'
-import { useWilayahList, useWilayahDetail } from '../hooks/useWilayahExplorer'
-import { WilayahHeader } from '../components/wilayah/WilayahHeader'
-import { KpiStrip } from '../components/wilayah/KpiStrip'
-import { ListControls } from '../components/wilayah/ListControls'
-import { WilayahCard } from '../components/wilayah/WilayahCard'
-import { WilayahTable } from '../components/wilayah/WilayahTable'
-import { Pagination } from '../components/wilayah/Pagination'
-import { SkeletonWilayah } from '../components/wilayah/SkeletonWilayah'
-import { EmptyStateWilayah } from '../components/wilayah/EmptyStateWilayah'
-import { ErrorStateWilayah } from '../components/wilayah/ErrorStateWilayah'
-import { exportWilayahToExcel } from '../utils/excelExporter'
-import { getWilayahAnak } from '../api/wilayahExplorerApi'
+import { useAuth } from '../../context/AuthContext'
+import { useWilayahList, useWilayahDetail } from '../../hooks/useWilayahExplorer'
+import { WilayahHeader } from '../../components/wilayah/WilayahHeader'
+import { KpiStrip } from '../../components/wilayah/KpiStrip'
+import { ListControls } from '../../components/wilayah/ListControls'
+import { WilayahCard } from '../../components/wilayah/WilayahCard'
+import { WilayahTable } from '../../components/wilayah/WilayahTable'
+import { Pagination } from '../../components/wilayah/Pagination'
+import { SkeletonWilayah } from '../../components/wilayah/SkeletonWilayah'
+import { EmptyStateWilayah } from '../../components/wilayah/EmptyStateWilayah'
+import { ErrorStateWilayah } from '../../components/wilayah/ErrorStateWilayah'
+import { exportWilayahToExcel } from '../../utils/excelExporter'
+import { getWilayahAnak } from '../../api/wilayahExplorerApi'
 
 /**
  * WilayahLevelPage
@@ -26,7 +27,7 @@ export function WilayahLevelPage({
   globalFilters = {},
   onNavigate,
 }) {
-  const { isSuperAdmin, isAdmin, user } = useAuth()
+  const { isPusat, isHuria, user } = useAuth()
 
   // 1. Ambil detail wilayah induk (untuk breadcrumbs, judul, pimpinan)
   // Kecuali level distrik teratas yang tidak memiliki induk
@@ -70,7 +71,7 @@ export function WilayahLevelPage({
   const breadcrumbs = useMemo(() => {
     const list = []
 
-    // Semua pengguna terotentikasi (Super Admin & Admin) dapat melihat hierarki Wilayah HKBP
+    // Semua pengguna terotentikasi (Pusat HKBP & Admin) dapat melihat hierarki Wilayah HKBP
     list.push({
       label: 'Wilayah HKBP',
       href: '/wilayah',
@@ -116,7 +117,7 @@ export function WilayahLevelPage({
   }, [level, parentDetail, parentLevel])
 
   // 4. Verifikasi Cakupan Hak Akses Role (RBAC Scope Guard)
-  // Admin dan Super Admin diizinkan melihat informasi publik/wilayah seluruh HKBP
+  // Admin dan Pusat HKBP diizinkan melihat informasi publik/wilayah seluruh HKBP
   const isOutOfScope = false
 
   // 5. Penentuan Judul dan Subjudul Halaman

@@ -1,19 +1,20 @@
+// Halaman mandiri untuk Huria.
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowRight, CheckCircle2, Database, Filter, Loader2, RefreshCw, RotateCcw, ShieldAlert, SlidersHorizontal, X } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   getDwAliran, getDwCube, getDwKategori, getDwKewajiban, getDwRingkasan,
   pesanErrorAnalitik, refreshDw, runAnomalyApi, runCorrelationApi,
-} from '../api/analyticsApi'
+} from '../../api/analyticsApi'
 import {
   ClickableBars, CorrelationScatter, HeatmapGrid, SankeyChart, SmallMultiples,
-} from '../components/charts/AdvancedCharts'
-import { formatCompactRupiah, formatRupiah } from '../utils/formatters'
+} from '../../components/charts/AdvancedCharts'
+import { formatCompactRupiah, formatRupiah } from '../../utils/formatters'
 import {
   EMPTY_SELECTION, applyCategoryToCube, buildInsights, computeKpis, drillLevel,
   filterRows, optionsFromRows, rankBy, toHeatmap, toMonthlyTrend, toSankey,
   toSmallMultiples,
-} from '../lib/storytelling'
+} from '../../lib/storytelling'
 
 const Card = ({ title, subtitle, children, className = '', action }) => (
   <section className={`rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5 ${className}`}>
@@ -87,7 +88,7 @@ const settledValue = (result, defaultValue, label, warnings) => {
 }
 
 export const StorytellingPage = () => {
-  const { isSuperAdmin } = useAuth()
+  const { isPusat } = useAuth()
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -106,7 +107,7 @@ export const StorytellingPage = () => {
     let active = true
     setLoading(true)
     setError('')
-    const loaders = [getDwCube(), getDwAliran(), getDwKategori(), getDwKewajiban(), ...(isSuperAdmin ? [getDwRingkasan()] : [])]
+    const loaders = [getDwCube(), getDwAliran(), getDwKategori(), getDwKewajiban(), ...(isPusat ? [getDwRingkasan()] : [])]
     Promise.allSettled(loaders).then((results) => {
       if (!active) return
       const notices = []
@@ -117,7 +118,7 @@ export const StorytellingPage = () => {
       const aliran = settledValue(results[1], [], 'Aliran dana', notices)
       const kategori = settledValue(results[2], [], 'Kategori pemasukan', notices)
       const kewajiban = settledValue(results[3], { available: false, data: [], message: 'Endpoint belum tersedia.' }, 'Kewajiban', notices)
-      const ringkasan = isSuperAdmin ? settledValue(results[4], null, 'Metadata warehouse', notices) : null
+      const ringkasan = isPusat ? settledValue(results[4], null, 'Metadata warehouse', notices) : null
       setWarehouse({ cube, aliran, kategori, obligations: kewajiban?.data || [], obligationAvailable: Boolean(kewajiban?.available), ringkasan })
       setWarnings(notices)
       // Default tahun terbaru agar dashboard tidak memadatkan 20+ tahun dalam satu layar.
@@ -129,7 +130,7 @@ export const StorytellingPage = () => {
     }).catch((e) => active && setError(pesanErrorAnalitik(e)))
       .finally(() => active && setLoading(false))
     return () => { active = false }
-  }, [reloadKey, isSuperAdmin])
+  }, [reloadKey, isPusat])
 
   const perbaruiWarehouse = async () => {
     setRefreshing(true); setRefreshMsg('')
@@ -248,7 +249,7 @@ export const StorytellingPage = () => {
       {warnings.map((note, i) => <Notice key={i}>{note}</Notice>)}
       {!warehouse.obligationAvailable && <Notice>Snapshot warehouse yang aktif belum memiliki tabel kewajiban baru. Grafik pemasukan masih tersedia; KPI kewajiban sengaja ditampilkan “Belum tersedia”. Bangun dan verifikasi warehouse kandidat sebelum mengaktifkannya.</Notice>}
       {refreshMsg && <Notice>{refreshMsg}</Notice>}
-      {isSuperAdmin && <button type="button" onClick={perbaruiWarehouse} disabled={refreshing}
+      {isPusat && <button type="button" onClick={perbaruiWarehouse} disabled={refreshing}
         className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-primary disabled:opacity-50">
         <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />{refreshing ? 'Memperbarui warehouse…' : 'Perbarui warehouse dari MongoDB (ETL)'}
       </button>}

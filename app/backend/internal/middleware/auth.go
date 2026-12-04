@@ -6,6 +6,7 @@ import (
 
 	"HKBP/internal/auth"
 	"HKBP/internal/config"
+	"HKBP/internal/domain"
 
 	"github.com/gin-gonic/gin"
 )
@@ -25,6 +26,10 @@ func parseBearer(cfg config.Config, c *gin.Context) (*auth.Claims, string) {
 	claims, err := auth.Verify(cfg.JWTSecret, strings.TrimSpace(strings.TrimPrefix(header, prefix)))
 	if err != nil {
 		return nil, err.Error()
+	}
+	claims.Role = domain.NormalizeRole(claims.Role)
+	if claims.Role == "" || (claims.Role == domain.RoleHuria && strings.TrimSpace(claims.IdHuria) == "") {
+		return nil, "Role atau identitas Huria tidak valid"
 	}
 	return claims, ""
 }
@@ -68,7 +73,7 @@ func RequireRole(cfg config.Config, allowedRoles ...string) gin.HandlerFunc {
 			c.Set(claimsKey, claims)
 		}
 		for _, role := range allowedRoles {
-			if strings.EqualFold(claims.Role, role) {
+			if normalized := domain.NormalizeRole(role); normalized != "" && claims.Role == normalized {
 				c.Next()
 				return
 			}
@@ -77,8 +82,8 @@ func RequireRole(cfg config.Config, allowedRoles ...string) gin.HandlerFunc {
 	}
 }
 
-// IsSuperAdmin membantu handler memeriksa peran dari claims.
-func IsSuperAdmin(c *gin.Context) bool {
+// IsPusatHKBP membantu handler memeriksa peran dari claims.
+func IsPusatHKBP(c *gin.Context) bool {
 	claims, ok := ClaimsFrom(c)
-	return ok && (strings.EqualFold(claims.Role, "SuperAdmin") || strings.EqualFold(claims.Role, "SUPER_ADMIN"))
+	return ok && domain.NormalizeRole(claims.Role) == domain.RolePusatHKBP
 }

@@ -1,5 +1,6 @@
+// Halaman mandiri untuk Huria.
 import { useState, useMemo } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   addPemasukan,
   updatePemasukan,
@@ -20,7 +21,7 @@ import {
   updateLunggu,
   deleteLunggu,
   updateWarta,
-} from '../api/wilayahApi'
+} from '../../api/wilayahApi'
 import {
   Plus,
   Trash2,
@@ -44,12 +45,12 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react'
-import { formatRupiah, formatDate } from '../utils/formatters'
-import { todayLocal } from '../lib/periodeRange'
-import { Button } from '../components/ui'
+import { formatRupiah, formatDate } from '../../utils/formatters'
+import { todayLocal } from '../../lib/periodeRange'
+import { Button } from '../../components/ui'
 
 export const ManajemenDataPage = ({ wilayahData = [], onDataUpdated }) => {
-  const { user, isSuperAdmin, isAdmin } = useAuth()
+  const { user, isPusat, isHuria } = useAuth()
   const [activeSubTab, setActiveSubTab] = useState('pemasukan')
   const [notification, setNotification] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -584,21 +585,21 @@ export const ManajemenDataPage = ({ wilayahData = [], onDataUpdated }) => {
     )
   }, [myChurch, searchTerm])
 
-  // If SuperAdmin tries to access, block with explicit Use Case message
-  if (isSuperAdmin) {
+  // If Pusat HKBP tries to access, block with explicit Use Case message
+  if (isPusat) {
     return (
       <div className="p-8 bg-surface rounded-2xl border border-line text-center max-w-xl mx-auto my-10 shadow-xs">
         <div className="w-12 h-12 rounded-full bg-warning/10 text-warning flex items-center justify-center mx-auto mb-3">
           <Lock className="w-6 h-6" />
         </div>
         <h3 className="text-lg font-bold text-ink">
-          Akses Dibatasi — SuperAdmin (Read-Only)
+          Akses Dibatasi — Pusat HKBP (Read-Only)
         </h3>
         <p className="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
-          Berdasarkan Use Case HKBP, <strong>SuperAdmin</strong> berfokus pada fungsi analitis dan monitoring seluruh wilayah sehingga tidak memiliki hak akses mengubah (CRUD) data operasional huria lokal.
+          Berdasarkan Use Case HKBP, <strong>Pusat HKBP</strong> berfokus pada fungsi analitis dan monitoring seluruh wilayah sehingga tidak memiliki hak akses mengubah (CRUD) data operasional huria lokal.
         </p>
         <p className="text-xs text-primary font-bold mt-3">
-          Fitur pengaturan ini dikhususkan secara eksklusif untuk <strong>Admin Huria</strong>.
+          Fitur pengaturan ini dikhususkan secara eksklusif untuk <strong>Huria</strong>.
         </p>
       </div>
     )
@@ -626,7 +627,7 @@ export const ManajemenDataPage = ({ wilayahData = [], onDataUpdated }) => {
               Kelola Data Huria
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-50 text-primary border border-primary-100">
-              Admin Huria
+              Huria
             </span>
           </div>
           <p className="text-sm text-muted mt-1">

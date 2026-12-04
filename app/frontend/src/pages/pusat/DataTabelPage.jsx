@@ -1,5 +1,6 @@
+// Halaman mandiri untuk Pusat HKBP.
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   Download,
   Search,
@@ -17,8 +18,8 @@ import {
   Filter,
   X,
 } from 'lucide-react'
-import { formatRupiah, formatDate, exportToCSV, getISOWeek } from '../utils/formatters'
-import { HkCheckbox } from '../components/FilterControls'
+import { formatRupiah, formatDate, exportToCSV, getISOWeek } from '../../utils/formatters'
+import { HkCheckbox } from '../../components/FilterControls'
 
 // 1. DEFINISI METRIK KEUANGAN PER TABEL
 const TABLE_METRICS = {
@@ -251,7 +252,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
   const filteredHurias = useMemo(() => {
     const list = []
     const distriks = wilayahData[0]?.Pusat?.Distrik || []
-    const isAdmin = (user?.role || '').toLowerCase() === 'admin'
+    const isHuria = (user?.role || '').toUpperCase() === 'HURIA'
     const userHuriaId = user?.idHuria
     const userHuriaName = user?.namaHuria
 
@@ -267,7 +268,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
 
     distriks.forEach((d) => {
       if (
-        !isAdmin &&
+        !isHuria &&
         selectedDistriks.length &&
         !selectedDistriks.includes(d.NamaDistrik) &&
         !selectedDistriks.includes(d.IdDistrik)
@@ -276,7 +277,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       }
       ;(d.Resort || []).forEach((res) => {
         if (
-          !isAdmin &&
+          !isHuria &&
           selectedResorts.length &&
           !selectedResorts.includes(res.NamaResort) &&
           !selectedResorts.includes(res.IdResort)
@@ -284,7 +285,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
           return
         }
         ;(res.Huria || []).forEach((h) => {
-          if (isAdmin) {
+          if (isHuria) {
             const matchId = userHuriaId && String(h.IdHuria) === String(userHuriaId)
             const matchName =
               userHuriaName &&
@@ -573,7 +574,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     [selectedTable]
   )
 
-  const isAdmin = (user?.role || '').toLowerCase() === 'admin'
+  const isHuria = (user?.role || '').toUpperCase() === 'HURIA'
 
   // Metrik aktif & preset yang tersedia
   const currentTableMetrics = TABLE_METRICS[selectedTable] || []
@@ -1014,7 +1015,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
               Data tabel
             </h1>
             <p className="text-xs sm:text-sm text-muted mt-1">
-              {(user?.role || '').toLowerCase() === 'admin'
+              {(user?.role || '').toUpperCase() === 'HURIA'
                 ? `Data tabel dibatasi khusus untuk catatan jemaat & transaksi keuangan ${user?.namaHuria || 'gereja Anda'}.`
                 : 'Telusuri, saring dengan rentang nominal, dan kelola data keuangan gereja dengan terstruktur.'}
             </p>

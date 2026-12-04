@@ -41,7 +41,7 @@ Target modelling: regresi dengan target numerik `total_pelean` (rupiah per sesi 
 |---|---|
 | Data Analitik | Dashboard, data tabel, eksplorasi Distrik–Resort–Huria, studio visualisasi, filter organisasi/periode, storytelling, analitik korelasi dan tren |
 | Data Science | Prediksi pelean, perbandingan model regresi, API prediksi dan visual evaluasi |
-| Pengelolaan aplikasi | Login, akses Admin/SuperAdmin, pengelolaan wilayah dan data Huria, integrasi layanan melalui backend |
+| Pengelolaan aplikasi | Login, akses Huria/Pusat HKBP, pengelolaan wilayah dan data Huria, integrasi layanan melalui backend |
 
 Daftar ini menggambarkan fitur pada source code, bukan klaim bahwa seluruh fitur telah lulus pengujian end-to-end.
 
@@ -225,3 +225,10 @@ Laporan mingguan disimpan pada `reports/weekly/minggu-XX.md` (M1–M14) dan taut
 - [ ] Jurnal target, naskah jurnal, laporan final, 14 laporan mingguan dan bukti kontribusi GitHub yang nyata.
 
 Centang hanya setelah pekerjaan dan bukti benar-benar diverifikasi. Lihat [catatan migrasi struktur](docs/MIGRASI_STRUKTUR.md) untuk informasi pemindahan file sebelumnya.
+
+
+## Pembaruan fase pemisahan ruang kerja
+
+Ruang kerja Pusat HKBP (`PUSAT_HKBP`) dan Huria (`HURIA`) sekarang memiliki layout, Sidebar, Navbar dan file halaman masing-masing. Rute utama adalah `/pusat` dan `/huria`. Akun lama dengan role `SuperAdmin`, `SUPER_ADMIN`, dan `Admin` dinormalisasi ketika login dan token diperiksa. Data akun tidak dihapus.
+
+Lihat `docs/PEMISAHAN_ROLE_HKBP.md` untuk cara update, peta folder dan pengujian. Perubahan ini belum mengimplementasikan database V2, aturan H+3, penghapusan model pelean, atau kebijakan hak akses operasional baru.

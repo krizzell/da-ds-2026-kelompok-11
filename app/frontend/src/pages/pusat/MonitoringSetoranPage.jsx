@@ -1,7 +1,8 @@
+// Halaman mandiri untuk Pusat HKBP.
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, CalendarClock, RefreshCcw, Save } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
-import { getKewajibanSetoran, upsertJadwalSetoran } from '../api/wilayahApi'
+import { useAuth } from '../../context/AuthContext'
+import { getKewajibanSetoran, upsertJadwalSetoran } from '../../api/wilayahApi'
 
 const money = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0)
 const today = () => {
@@ -18,17 +19,17 @@ const statusText = {
 }
 
 export function MonitoringSetoranPage({ wilayahData = [] }) {
-  const { user, isSuperAdmin } = useAuth()
+  const { user, isPusat } = useAuth()
   const hurias = useMemo(() => {
     const rows = []
     for (const w of wilayahData || []) for (const d of w?.Pusat?.Distrik || [])
       for (const r of d?.Resort || []) for (const h of r?.Huria || []) {
         if (!h.IdHuria) continue
-        if (!isSuperAdmin && h.IdHuria !== user?.idHuria && h.NamaHuria !== user?.namaHuria) continue
+        if (!isPusat && h.IdHuria !== user?.idHuria && h.NamaHuria !== user?.namaHuria) continue
         rows.push({ id: h.IdHuria, name: h.NamaHuria })
       }
     return rows.sort((a,b) => a.name.localeCompare(b.name))
-  }, [wilayahData, isSuperAdmin, user?.idHuria, user?.namaHuria])
+  }, [wilayahData, isPusat, user?.idHuria, user?.namaHuria])
   const [idHuria, setIdHuria] = useState('')
   const [asOf, setAsOf] = useState(today)
   const [items, setItems] = useState([])

@@ -1,5 +1,6 @@
+// Halaman mandiri untuk Huria.
 import { useState, useMemo } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   Wallet,
   Building2,
@@ -13,10 +14,10 @@ import {
   Layers,
   Scale,
 } from 'lucide-react'
-import { formatRupiah, formatCompactRupiah, formatDate, exportToCSV } from '../utils/formatters'
-import { SvgLineChart } from '../components/charts/InteractiveCharts'
-import { Button } from '../components/ui'
-import { PythonAnalyticsPanel } from '../components/PythonAnalyticsPanel'
+import { formatRupiah, formatCompactRupiah, formatDate, exportToCSV } from '../../utils/formatters'
+import { SvgLineChart } from '../../components/charts/InteractiveCharts'
+import { Button } from '../../components/ui'
+import { PythonAnalyticsPanel } from '../../components/PythonAnalyticsPanel'
 
 // Helper pembersih & standarisasi nama kategori penerimaan HKBP
 const cleanCategoryName = (rawName) => {
@@ -78,7 +79,7 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
     }))
 
     const distriks = wilayahData[0]?.Pusat?.Distrik || []
-    const isAdmin = (user?.role || '').toLowerCase() === 'admin'
+    const isHuria = (user?.role || '').toUpperCase() === 'HURIA'
     const userHuriaId = user?.idHuria
     const userHuriaName = user?.namaHuria
 
@@ -88,7 +89,7 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
         if (res.Aktif === false) return
         ;(res.Huria || []).forEach((h) => {
           if (h.Aktif === false) return
-          if (isAdmin) {
+          if (isHuria) {
             const matchId = userHuriaId && String(h.IdHuria) === String(userHuriaId)
             const matchName =
               userHuriaName &&
@@ -234,11 +235,11 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
   const handleExportDashboard = () => {
     const lines = []
     const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`
-    const isAdmin = (user?.role || '').toLowerCase() === 'admin'
-    const scopeLabel = isAdmin ? `HURIA ${user?.namaHuria?.toUpperCase() || ''}` : 'KONSOLIDASI SELURUH HKBP'
+    const isHuria = (user?.role || '').toUpperCase() === 'HURIA'
+    const scopeLabel = isHuria ? `HURIA ${user?.namaHuria?.toUpperCase() || ''}` : 'KONSOLIDASI SELURUH HKBP'
 
     lines.push(escapeCSV(`LAPORAN RINGKASAN EKSEKUTIF DASHBOARD HKBP (${scopeLabel})`))
-    lines.push(`${escapeCSV('Tahun Anggaran')},${escapeCSV(isAdmin ? `${reportYear} (${user?.namaHuria || 'Huria'})` : `${reportYear} (Konsolidasi Seluruh HKBP)`)}`)
+    lines.push(`${escapeCSV('Tahun Anggaran')},${escapeCSV(isHuria ? `${reportYear} (${user?.namaHuria || 'Huria'})` : `${reportYear} (Konsolidasi Seluruh HKBP)`)}`)
     lines.push(`${escapeCSV('Waktu Ekspor')},${escapeCSV(new Date().toLocaleString('id-ID'))}`)
     lines.push('')
 
@@ -264,7 +265,7 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
     })
 
     const csvContent = lines.join('\r\n')
-    const fileName = isAdmin
+    const fileName = isHuria
       ? `ringkasan_dashboard_${(user?.namaHuria || 'huria').toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().substring(0, 10)}.csv`
       : `ringkasan_dashboard_formula_hkbp_${new Date().toISOString().substring(0, 10)}.csv`
     exportToCSV(csvContent, fileName)
@@ -272,7 +273,7 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
 
   // Nilai kategori tertinggi untuk kalkulasi progress bar
   const maxCategoryVal = Math.max(...categoryBreakdown.map((c) => c.total), 1)
-  const isAdmin = (user?.role || '').toLowerCase() === 'admin'
+  const isHuria = (user?.role || '').toUpperCase() === 'HURIA'
 
   return (
     <div className="flex flex-col gap-6 w-full font-sans">
@@ -281,11 +282,11 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
         <div>
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <span className="text-xs font-bold text-muted tracking-wider uppercase">
-              {isAdmin ? `HKBP · Dashboard Keuangan Huria` : `HKBP · Ikhtisar Keuangan ${reportYear}`}
+              {isHuria ? `HKBP · Dashboard Keuangan Huria` : `HKBP · Ikhtisar Keuangan ${reportYear}`}
             </span>
-            {isAdmin && (
+            {isHuria && (
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
-                {user?.namaHuria || 'Admin Huria'}
+                {user?.namaHuria || 'Huria'}
               </span>
             )}
           </div>
@@ -293,7 +294,7 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
             Selamat datang, {user?.nama || 'Pengurus HKBP'}
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-1">
-            {isAdmin
+            {isHuria
               ? `Realisasi penerimaan kas jemaat, pembagian alokasi ke pusat dan kas Huria, serta kehadiran ibadah di ${user?.namaHuria || 'gereja Anda'}.`
               : 'Konsolidasi menyeluruh realisasi penerimaan kas jemaat, pembagian alokasi ke pusat dan kas Huria, serta kehadiran ibadah.'}
           </p>
@@ -597,7 +598,7 @@ export const DashboardPage = ({ wilayahData = [], onNavigateTab }) => {
               Transaksi Terkini (Penerimaan Kas Jemaat)
             </h3>
             <p className="text-xs text-muted mt-0.5">
-              {isAdmin
+              {isHuria
                 ? `Catatan penerimaan kas jemaat terbaru di ${user?.namaHuria || 'gereja Anda'}.`
                 : 'Catatan penerimaan kas jemaat terbaru dari seluruh gereja HKBP.'}
             </p>

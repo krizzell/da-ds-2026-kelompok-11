@@ -52,14 +52,14 @@ func (s *wilayahService) validateAdminAccess(currentUser *domain.User, idHuria s
 	if currentUser == nil {
 		return errors.New("Unauthorized")
 	}
-	if currentUser.Role == "SuperAdmin" {
+	if domain.NormalizeRole(currentUser.Role) == domain.RolePusatHKBP {
 		return nil
 	}
-	if currentUser.Role == "Admin" {
+	if domain.NormalizeRole(currentUser.Role) == domain.RoleHuria {
 		if currentUser.IdHuria == idHuria || currentUser.NamaHuria == idHuria {
 			return nil
 		}
-		return fmt.Errorf("Akses ditolak: Admin hanya memiliki otoritas pada Huria %s", currentUser.NamaHuria)
+		return fmt.Errorf("Akses ditolak: Huria hanya memiliki otoritas pada Huria %s", currentUser.NamaHuria)
 	}
 	return errors.New("Forbidden")
 }
@@ -729,10 +729,15 @@ func (s *wilayahService) Login(ctx context.Context, req domain.LoginRequest) (*d
 		return nil, errors.New("Email atau password salah")
 	}
 
-	token := fmt.Sprintf("jwt-hkbp-%s-%d", u.Role, time.Now().Unix())
+	user := *u
+	user.Role = domain.NormalizeRole(u.Role)
+	if user.Role == "" || (user.Role == domain.RoleHuria && user.IdHuria == "") {
+		return nil, errors.New("Role atau identitas Huria tidak valid")
+	}
+	token := fmt.Sprintf("jwt-hkbp-%s-%d", user.Role, time.Now().Unix())
 	return &domain.LoginResponse{
 		Token: token,
-		User:  *u,
+		User:  user,
 	}, nil
 }
 

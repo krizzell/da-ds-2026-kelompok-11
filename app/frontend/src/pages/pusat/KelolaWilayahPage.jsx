@@ -1,4 +1,5 @@
-import { fetchLiveWilayah } from '../api/wilayahExplorerApi'
+// Halaman mandiri untuk Pusat HKBP.
+import { fetchLiveWilayah } from '../../api/wilayahExplorerApi'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import {
   MapPin,
@@ -31,7 +32,7 @@ import {
   createHuria,
   updateHuria,
   deleteHuria,
-} from '../api/masterWilayahApi'
+} from '../../api/masterWilayahApi'
 
 export const KelolaWilayahPage = ({ onDataUpdated }) => {
   const [activeTab, setActiveTab] = useState('distrik') // 'distrik' | 'resort' | 'huria'
