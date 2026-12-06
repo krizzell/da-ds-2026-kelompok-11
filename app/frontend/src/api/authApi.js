@@ -9,3 +9,5 @@ export const getMeApi = async () => {
   const res = await client.get('/auth/me')
   return res.data
 }
+
+export const logoutApi = () => client.post('/auth/logout')

@@ -4,14 +4,13 @@ import {
   GitCompare,
   BarChart3,
   TableProperties,
-  Settings,
+  Tags,
+  Wallet,
+  Target,
   Building,
   LogOut,
   ChevronLeft,
   ChevronRight,
-  BookOpenText,
-  BrainCircuit,
-  CalendarClock,
 } from 'lucide-react'
 
 export const Sidebar = ({
@@ -40,31 +39,10 @@ export const Sidebar = ({
       label: 'Visualisasi',
       icon: BarChart3,
     },
-    {
-      id: 'storytelling',
-      label: 'Storytelling',
-      icon: BookOpenText,
-    },
-    {
-      id: 'model',
-      label: 'Prediksi Pelean (ML)',
-      icon: BrainCircuit,
-    },
-    {
-      id: 'kewajiban',
-      label: 'Monitoring Setoran',
-      icon: CalendarClock,
-    },
-    {
-      id: 'perbandingan',
-      label: 'Wilayah & Huria',
-      icon: GitCompare,
-    },
-    {
-      id: 'manajemen',
-      label: 'Kelola Data Huria',
-      icon: Settings,
-    },
+    { id: 'kategori', label: 'Kelola Kategori', icon: Tags },
+    { id: 'keuangan', label: 'Kelola Keuangan', icon: Wallet },
+    { id: 'anggaran', label: 'Anggaran & Target', icon: Target },
+    { id: 'perbandingan', label: 'Wilayah & Huria', icon: GitCompare },
   ]
 
   const visibleItems = navItems

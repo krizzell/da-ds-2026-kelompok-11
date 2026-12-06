@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { loginApi, getMeApi } from '../api/authApi'
+import { loginApi, getMeApi, logoutApi } from '../api/authApi'
 import { normalizeUser, ROLE_PUSAT, ROLE_HURIA } from '../auth/roles'
 
 const AuthContext = createContext(null)
@@ -64,7 +64,8 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
-  const logout = () => {
+  const logout = async () => {
+    try { await logoutApi() } catch { /* Clear local session even if server is unreachable. */ }
     setUser(null)
     setToken(null)
     setCheckingSession(false)

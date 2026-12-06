@@ -21,6 +21,7 @@ export function WilayahCard({
   nextLevelName = 'resort',
   onNavigate,
   className = '',
+  directoryOnly = false,
 }) {
   const {
     id,
@@ -83,7 +84,7 @@ export function WilayahCard({
               <LevelIcon className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
               <span>{displayCode}</span>
             </span>
-            {!aktif && <StatusBadge aktif={false} />}
+            {!directoryOnly && !aktif && <StatusBadge aktif={false} />}
           </div>
           <div className="w-8 h-8 rounded-full bg-canvas group-hover:bg-primary text-muted group-hover:text-white flex items-center justify-center transition-all duration-200 shadow-2xs shrink-0">
             <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -109,13 +110,12 @@ export function WilayahCard({
               <span className="truncate">{namaPimpinan}</span>
             </div>
           ) : (
-            <div className="text-[11px] text-muted/50 italic">Pimpinan belum ditetapkan</div>
+            <div className="text-[11px] text-muted/70 italic">{directoryOnly ? "Master wilayah · status aktif belum diverifikasi" : "Pimpinan belum ditetapkan"}</div>
           )}
         </div>
       </div>
 
-      {/* Bagian Bawah: Panel Metrik & Batang Kontribusi */}
-      <div>
+      {directoryOnly ? <div className="my-3 p-3 rounded-xl bg-canvas/80 border border-line/60 flex justify-between items-center"><span className="text-xs text-muted">{childNoun ? `Jumlah ${childNoun}` : 'Nomor laporan sumber'}</span><b className="text-primary">{childNoun ? formatNumber(jumlahAnak) : item.sourceNo || '—'}</b></div> : <div>
         {/* Panel Metrik Terbingkai Halus */}
         <div className="my-3 p-3 rounded-xl bg-canvas/80 border border-line/60 grid grid-cols-3 gap-2 text-center">
           {/* Kolom 1: Jumlah Anak / Status */}
@@ -151,7 +151,7 @@ export function WilayahCard({
 
         {/* Batang Kontribusi Terhadap Total */}
         <ProgressShare percent={kontribusiPersen} label="Kontribusi wilayah" showLabel={true} />
-      </div>
+      </div>}
     </a>
   )
 }

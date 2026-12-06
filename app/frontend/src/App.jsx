@@ -1,6 +1,6 @@
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { LoginPage } from './pages/LoginPage'
-import PusatHKBPLayout from './layouts/PusatHKBPLayout'
+import PusatTransisiLayout from './layouts/PusatTransisiLayout'
 import HuriaLayout from './layouts/HuriaLayout'
 import { Loader2 } from 'lucide-react'
 
@@ -12,7 +12,7 @@ function Workspace() {
     </div>
   }
   if (!isAuthenticated) return <LoginPage />
-  if (isPusat) return <PusatHKBPLayout key={`pusat:${user.email}`} />
+  if (isPusat) return <PusatTransisiLayout key={`pusat:${user.email}`} />
   if (isHuria && user?.idHuria) return <HuriaLayout key={`huria:${user.email}:${user.idHuria}`} />
   return <main className="min-h-screen flex flex-col items-center justify-center gap-4">
     <p>Akun tidak memiliki role atau identitas Huria yang valid. Hubungi Pusat HKBP.</p>

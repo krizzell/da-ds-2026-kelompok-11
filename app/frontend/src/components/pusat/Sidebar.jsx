@@ -16,6 +16,7 @@ import {
 
 export const Sidebar = ({
   activeTab,
+  availableTabs,
   onSelectTab,
   isCollapsed,
   onToggleCollapse,
@@ -67,7 +68,7 @@ export const Sidebar = ({
     },
   ]
 
-  const visibleItems = navItems
+  const visibleItems = availableTabs ? navItems.filter(item => availableTabs.includes(item.id)) : navItems
 
   const handleNavClick = (tabId) => {
     onSelectTab(tabId)

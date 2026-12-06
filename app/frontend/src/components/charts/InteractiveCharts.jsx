@@ -142,7 +142,7 @@ export const SvgLineChart = ({
   }
 
   const hasLongLabels = data.some((d) => (d.label || '').length > 6)
-  const allValues = data.flatMap((d) => series.map((s) => d[s.key] || 0))
+  const allValues = data.flatMap((d) => series.map((s) => d[s.key] ?? 0))
   const maxVal = Math.max(...allValues, 1)
   const width = 860
   const svgHeight = hasLongLabels ? height + 35 : height
@@ -217,22 +217,18 @@ export const SvgLineChart = ({
         {series.map((s, sIdx) => {
           const points = data.map((d, dIdx) => {
             const x = 75 + dIdx * spacing
-            const y = chartHeight + 15 - ((d[s.key] || 0) / maxVal) * (chartHeight - 30)
-            return { x, y, val: d[s.key] || 0, label: d.label }
+            const y = chartHeight + 15 - ((d[s.key] ?? 0) / maxVal) * (chartHeight - 30)
+            return { x, y, val: d[s.key] ?? null, label: d.label }
           })
 
-          const pathD = points.reduce(
-            (acc, pt, i) => (i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`),
-            ''
-          )
-          const areaD = `${pathD} L ${points[points.length - 1].x} ${chartHeight + 15} L ${
-            points[0].x
-          } ${chartHeight + 15} Z`
+          const pathD = points.reduce((acc, pt, i) => pt.val == null ? acc : `${acc} ${i === 0 || points[i-1].val == null ? 'M' : 'L'} ${pt.x} ${pt.y}`, '')
+          const complete = points.every(pt => pt.val != null)
+          const areaD = complete ? `${pathD} L ${points[points.length - 1].x} ${chartHeight + 15} L ${points[0].x} ${chartHeight + 15} Z` : ''
 
           return (
             <g key={sIdx}>
               {/* Gradient Area */}
-              <path d={areaD} fill={`url(#chart-grad-${sIdx})`} />
+              {complete && <path d={areaD} fill={`url(#chart-grad-${sIdx})`} />}
               {/* Line */}
               <path
                 d={pathD}
@@ -244,6 +240,7 @@ export const SvgLineChart = ({
               />
               {/* Points */}
               {points.map((pt, pIdx) => {
+                if (pt.val == null) return null
                 const isPointHovered = hoveredIdx === pIdx
                 return (
                   <circle
@@ -337,7 +334,7 @@ export const SvgLineChart = ({
           }}
         >
           <div className="font-semibold text-surface/90 text-[11px] border-b border-surface/20 pb-1 mb-1.5 flex items-center justify-between">
-            <span>Bulan {data[hoveredIdx].label} 2026</span>
+            <span>{data[hoveredIdx].label}</span>
             <span className="text-[9.5px] text-surface/60">{series.length} Seri</span>
           </div>
           <div className="space-y-1.5">
@@ -348,7 +345,7 @@ export const SvgLineChart = ({
                   <span className="text-surface/80 truncate text-[10.5px]">{s.label}:</span>
                 </div>
                 <span className="font-bold text-accent shrink-0 text-xs">
-                  {formatRupiah(data[hoveredIdx][s.key] || 0)}
+                  {data[hoveredIdx][s.key] == null ? "Belum tersedia" : formatRupiah(data[hoveredIdx][s.key])}
                 </span>
               </div>
             ))}
@@ -536,7 +533,7 @@ export const ComparisonGroupedBarChart = ({ data = [], items = [], height = 240,
   const svgHeight = hasLongLabels ? height + 35 : height
   const chartHeight = hasLongLabels ? height - 60 : height - 50
   const groupSpacing = (width - 90) / chartData.length
-  const barWidth = Math.max(6, Math.min(20, (groupSpacing - 12) / series.length))
+  const barWidth = Math.max(0.5, Math.min(20, groupSpacing * 0.8 / series.length))
 
   return (
     <div className="relative w-full">
@@ -611,7 +608,8 @@ export const ComparisonGroupedBarChart = ({ data = [], items = [], height = 240,
               {/* Group Bars */}
               {series.map((s, sIdx) => {
                 const val = getSeriesVal(item, s)
-                const bHeight = Math.max(3, (val / maxVal) * (chartHeight - 35))
+                if (val == null) return null
+                const bHeight = (val / maxVal) * (chartHeight - 35)
                 const bx = groupX + sIdx * barWidth
                 const by = chartHeight + 15 - bHeight
 
@@ -620,7 +618,7 @@ export const ComparisonGroupedBarChart = ({ data = [], items = [], height = 240,
                     key={sIdx}
                     x={bx}
                     y={by}
-                    width={barWidth - 1.5}
+                    width={Math.max(0.3, barWidth - 0.5)}
                     height={bHeight}
                     rx="2.5"
                     fill={s.color}
@@ -677,7 +675,7 @@ export const ComparisonGroupedBarChart = ({ data = [], items = [], height = 240,
                   <span className="truncate text-[10.5px]">{s.label}:</span>
                 </span>
                 <span className="font-bold text-accent shrink-0 text-xs">
-                  {formatRupiah(getSeriesVal(chartData[hoveredGroup], s))}
+                  {getSeriesVal(chartData[hoveredGroup], s) == null ? "Belum tersedia" : formatRupiah(getSeriesVal(chartData[hoveredGroup], s))}
                 </span>
               </div>
             ))}
@@ -937,6 +935,7 @@ export const SvgHistogramChart = ({
         if (series && series.length > 0) {
           series.forEach((s) => {
             const val = row[s.key] !== undefined ? row[s.key] : (row.value || 0)
+            if (val == null || !Number.isFinite(Number(val))) return
             list.push({
               periodLabel: row.label,
               entityName: s.label,
