@@ -8,9 +8,7 @@ export const ROUTES_PUSAT = Object.freeze({
 })
 export const ROUTES_HURIA = Object.freeze({
   dashboard: '/', tabel: '/tabel', studio: '/studio-visualisasi',
-  storytelling: '/storytelling', model: '/model-prediksi',
-  kewajiban: '/monitoring-setoran', perbandingan: '/wilayah',
-  manajemen: '/manajemen',
+  kategori: '/kategori', keuangan: '/keuangan', anggaran: '/anggaran', perbandingan: '/wilayah',
 })
 
 function config(role) {
@@ -33,10 +31,13 @@ export function tabFor(role, path) {
   const p = localPath(role, path)
   if (within(p, '/wilayah')) return 'perbandingan'
   if (within(p, '/visualisasi') || within(p, '/studio') || within(p, '/studio-visualisasi')) return 'studio'
-  if (within(p, '/model-prediksi')) return 'model'
-  if (within(p, '/monitoring-setoran')) return 'kewajiban'
+  if (within(p, '/kategori')) return routes.kategori ? 'kategori' : 'dashboard'
+  if (within(p, '/keuangan')) return routes.keuangan ? 'keuangan' : 'dashboard'
+  if (within(p, '/anggaran')) return routes.anggaran ? 'anggaran' : 'dashboard'
+  if (within(p, '/model-prediksi')) return routes.model ? 'model' : 'dashboard'
+  if (within(p, '/monitoring-setoran')) return routes.kewajiban ? 'kewajiban' : 'dashboard'
   if (within(p, '/tabel')) return 'tabel'
-  if (within(p, '/storytelling')) return 'storytelling'
+  if (within(p, '/storytelling')) return routes.storytelling ? 'storytelling' : 'dashboard'
   if (within(p, '/kelola-wilayah') || within(p, '/kelola')) return routes['kelola-wilayah'] ? 'kelola-wilayah' : 'dashboard'
   if (within(p, '/manajemen') || within(p, '/pengaturan')) return routes.manajemen ? 'manajemen' : 'dashboard'
   return 'dashboard'
@@ -47,6 +48,6 @@ export function rolePath(role, path) {
   const tab = tabFor(role, path)
   // Preserve wilayah drill-down; canonicalize old aliases and forbidden routes.
   const canonical = tab === 'perbandingan' && /^\/wilayah\/(distrik|resort|huria)\/[^/]+\/?$/.test(local)
-    ? local : routes[tab]
+    ? local : tab === 'keuangan' && /^\/keuangan\/(pemasukan|pengeluaran)\/?$/.test(local) ? local : routes[tab]
   return prefix + (canonical === '/' ? '' : canonical)
 }

@@ -19,6 +19,7 @@ export function ListControls({
   onViewChange,
   totalResults = 0,
   className = '',
+  directoryOnly = false,
 }) {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false)
 
@@ -28,7 +29,7 @@ export function ListControls({
     { value: 'nama-desc', label: 'Nama (Z–A)' },
     { value: 'pemasukan-desc', label: 'Pemasukan Tertinggi' },
     { value: 'jemaat-desc', label: 'Jemaat Terbanyak' },
-  ]
+  ].filter(o => !directoryOnly || ['kode-asc','nama-asc','nama-desc'].includes(o.value))
 
   const statusOptions = [
     { value: 'semua', label: 'Semua Status' },
@@ -49,7 +50,7 @@ export function ListControls({
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari nama, kode, atau pimpinan..."
+            placeholder={directoryOnly ? "Cari nama atau ID internal..." : "Cari nama, kode, atau pimpinan..."}
             aria-label="Cari wilayah berdasarkan nama, kode, atau pimpinan"
             className="w-full pl-9 pr-9 py-2 min-h-[40px] text-xs sm:text-sm bg-canvas border border-line rounded-xl text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-2xs"
           />
@@ -105,7 +106,7 @@ export function ListControls({
           </div>
 
           {/* Dropdown Status */}
-          <div className="relative">
+          {!directoryOnly && <div className="relative">
             <select
               value={status}
               onChange={(e) => onStatusChange(e.target.value)}
@@ -123,6 +124,7 @@ export function ListControls({
             </div>
           </div>
 
+          }
           {/* Chip Total Hasil Terdaftar */}
           <span className="text-xs font-bold text-muted bg-canvas px-3 py-2 min-h-[40px] flex items-center rounded-xl border border-line select-none tabular-nums">
             {totalResults} Wilayah
@@ -150,7 +152,7 @@ export function ListControls({
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-1">
+          {!directoryOnly && <div className="flex flex-col gap-1">
             <label className="text-[11px] font-semibold text-muted">Status</label>
             <select
               value={status}
@@ -163,7 +165,7 @@ export function ListControls({
                 </option>
               ))}
             </select>
-          </div>
+          </div>}
         </div>
       )}
 

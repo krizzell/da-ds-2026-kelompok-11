@@ -1,60 +1,59 @@
 package main
 
 import (
-	"HKBP/internal/config"
 	"HKBP/internal/database"
-	"HKBP/internal/handler"
-	"HKBP/internal/repository"
+	keuanganhttp "HKBP/internal/handler/keuangan"
 	"HKBP/internal/router"
-	"HKBP/internal/service"
+	"context"
+	"flag"
 	"log"
-	"strings"
+	"net/http"
+	"os"
+	"strconv"
+	"time"
 
 	"github.com/joho/godotenv"
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
-		log.Println(".env tidak ditemukan, pakai environment bawaan")
+	seed := flag.Bool("seed", false, "Inisialisasi database simulasi kosong")
+	hierarchy := flag.String("hierarchy", "../../data/local/hierarchy.json", "Lokasi master wilayah")
+	flag.Parse()
+	if e := godotenv.Load(".env.keuangan"); e != nil {
+		log.Fatal("Buat app/backend/.env.keuangan dari template baru: ", e)
 	}
-
-	cfg := config.Load()
-
-	// JWT_SECRET wajib di luar mode dev agar token tidak dapat dipalsukan.
-	if cfg.JWTSecret == "" {
-		if strings.EqualFold(cfg.AppEnv, "dev") {
-			log.Println("PERINGATAN: JWT_SECRET kosong, memakai secret dev (JANGAN dipakai di production)")
-			cfg.JWTSecret = "dev-only-insecure-secret-change-me"
-		} else {
-			log.Fatal("JWT_SECRET wajib diisi saat APP_ENV bukan dev")
+	name := os.Getenv("HKBP_KEUANGAN_DB")
+	uri := os.Getenv("HKBP_KEUANGAN_MONGO_URI")
+	port := os.Getenv("HKBP_KEUANGAN_PORT")
+	if name != "hkbp_keuangan_huria_dev" {
+		log.Fatal("HKBP_KEUANGAN_DB harus hkbp_keuangan_huria_dev; database lama tidak digunakan")
+	}
+	p, e := strconv.Atoi(port)
+	if e != nil || p < 1 || p > 65535 || uri == "" {
+		log.Fatal("URI/port MongoDB/backend tidak valid")
+	}
+	db, e := database.Connect(uri, name)
+	if e != nil {
+		log.Fatal("MongoDB: ", e)
+	}
+	defer func() {
+		ctx, c := context.WithTimeout(context.Background(), 5*time.Second)
+		defer c()
+		_ = db.Client().Disconnect(ctx)
+	}()
+	s := keuanganhttp.Server{DB: db}
+	if *seed {
+		ctx, c := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer c()
+		if e = s.Seed(ctx, *hierarchy, false, time.Now()); e != nil {
+			log.Fatal("Seed gagal: ", e)
 		}
+		return
 	}
-
-	db, err := database.Connect(cfg.MongoURI, cfg.MongoDB)
-	if err != nil {
-		log.Fatal("gagal konek MongoDB: ", err)
+	if e = s.Ready(context.Background()); e != nil {
+		log.Fatal("Database belum siap: ", e)
 	}
-	log.Println("MongoDB terhubung")
-
-	wilayahRepo := repository.NewWilayahRepository(db)
-	wilayahSvc := service.NewWilayahService(wilayahRepo)
-	wilayahHandler := handler.NewWilayahHandler(wilayahSvc, wilayahRepo)
-	authHandler := handler.NewAuthHandler(wilayahSvc, wilayahRepo, cfg)
-
-	distrikRepo := repository.NewDistrikRepository(db)
-	distrikSvc := service.NewDistrikService(distrikRepo, wilayahRepo)
-	distrikHandler := handler.NewDistrikHandler(distrikSvc)
-
-	resortRepo := repository.NewResortRepository(db)
-	resortSvc := service.NewResortService(resortRepo, distrikRepo, wilayahRepo)
-	resortHandler := handler.NewResortHandler(resortSvc)
-
-	huriaRepo := repository.NewHuriaRepository(db)
-	huriaSvc := service.NewHuriaService(huriaRepo, resortRepo, wilayahRepo)
-	huriaHandler := handler.NewHuriaHandler(huriaSvc)
-	analyticsHandler := handler.NewAnalyticsHandler(cfg)
-
-	r := router.New(cfg, wilayahHandler, authHandler, distrikHandler, resortHandler, huriaHandler, analyticsHandler)
-	log.Printf("Server backend HKBP V2 berjalan di port %s...\n", cfg.Port)
-	log.Fatal(r.Run(":" + cfg.Port))
+	log.Printf("HKBP Keuangan Huria: %s, http://127.0.0.1:%s", name, port)
+	srv := &http.Server{Addr: "127.0.0.1:" + port, Handler: router.NewKeuangan(s.Handler()), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 45 * time.Second, IdleTimeout: 60 * time.Second}
+	log.Fatal(srv.ListenAndServe())
 }

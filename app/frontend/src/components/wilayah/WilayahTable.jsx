@@ -15,6 +15,7 @@ export function WilayahTable({
   onSortChange,
   onNavigate,
   className = '',
+  directoryOnly = false,
 }) {
   const childNoun =
     level === 'distrik'
@@ -51,6 +52,7 @@ export function WilayahTable({
     }
   }
 
+  if (directoryOnly) return <div className="w-full overflow-x-auto rounded-2xl bg-surface border border-line shadow-xs"><table className="w-full text-left text-sm"><thead className="bg-primary-50 text-primary"><tr><th className="p-4">ID internal</th><th className="p-4">Nama wilayah</th><th className="p-4 text-right">{childNoun ? `Jumlah ${childNoun}` : 'No. laporan'}</th><th className="p-4">Aksi</th></tr></thead><tbody className="divide-y divide-line">{items.map(item=><tr key={item.id} className="hover:bg-primary-50/40"><td className="p-4 font-mono text-xs text-primary">{item.id}</td><td className="p-4 font-semibold">{item.nama}</td><td className="p-4 text-right">{childNoun ? item.jumlahAnak : item.sourceNo || '—'}</td><td className="p-4"><button className="text-primary font-semibold cursor-pointer" onClick={()=>handleRowClick(item)}>Lihat <ChevronRight className="inline w-4 h-4"/></button></td></tr>)}</tbody></table></div>
   return (
     <div className={`w-full overflow-hidden rounded-2xl bg-surface border border-line shadow-xs font-sans ${className}`}>
       <div className="overflow-x-auto w-full">

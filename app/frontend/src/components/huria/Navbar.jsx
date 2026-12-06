@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import {
   Menu,
-  Search,
   Bell,
   RefreshCw,
   CheckCircle2,
@@ -11,17 +10,18 @@ import {
   ChevronDown,
 } from 'lucide-react'
 
-export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dashboard', onOpenMobileSidebar }) => {
+export const Navbar = ({ onRefreshData, reminders = [], onReminder, activeTabTitle = 'Dashboard', onOpenMobileSidebar }) => {
   const { user, logout } = useAuth()
   const [resetting, setResetting] = useState(false)
   const [message, setMessage] = useState(null)
+  const [showReminders, setShowReminders] = useState(false)
   const [showUserDropdown, setShowUserDropdown] = useState(false)
 
   const handleRefresh = async () => {
     setResetting(true)
     try {
       await onRefreshData?.()
-      setMessage({ type: 'success', text: 'Data wilayah diperbarui.' })
+      setMessage({ type: 'success', text: 'Data keuangan diperbarui.' })
     } catch {
       setMessage({ type: 'error', text: 'Gagal memperbarui data.' })
     } finally {
@@ -34,7 +34,7 @@ export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dash
   const scopeChipText = `${user?.namaHuria || 'Huria'} · ${user?.namaDistrik || 'Distrik'}`
 
   return (
-    <header className="h-16 bg-surface border-b border-line flex items-center justify-between px-6 lg:px-8 w-full sticky top-0 z-30 font-sans shadow-2xs">
+    <header className="h-16 bg-surface border-b border-line flex items-center justify-between px-3 sm:px-6 lg:px-8 w-full sticky top-0 z-30 font-sans shadow-2xs">
       {/* Left: Mobile menu toggle + Breadcrumb / Page Title */}
       <div className="flex items-center gap-4">
         {/* Mobile Hamburger */}
@@ -74,25 +74,18 @@ export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dash
           </div>
         )}
 
-        {/* Search Input Bar (Pill shape) */}
-        <div className="hidden sm:flex relative items-center">
-          <Search className="absolute left-3 w-4 h-4 text-muted/60 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Cari transaksi, warta, jemaat..."
-            className="h-9 w-48 lg:w-60 pl-9 pr-3 rounded-full border border-line bg-canvas text-ink text-xs outline-none transition-all duration-150 focus:w-64 focus:bg-surface focus:border-primary-500 focus:ring-2 focus:ring-primary-400/30"
-          />
+        {/* Pengingat berdasarkan kalender backend */}
+        <div className="relative">
+          <button onClick={() => setShowReminders(v => !v)} aria-expanded={showReminders} aria-label={`Pengingat (${reminders.length})`} className="w-9 h-9 rounded-full border border-line bg-surface flex items-center justify-center text-muted hover:text-primary relative cursor-pointer">
+            <Bell className="w-4 h-4" />
+            {reminders.length > 0 && <span className="absolute -top-1 -right-1 bg-danger text-white text-[10px] rounded-full px-1.5">{reminders.length}</span>}
+          </button>
+          {showReminders && <><div className="fixed inset-0 z-40" onClick={()=>setShowReminders(false)}/><div className="absolute right-0 top-full mt-2 w-[min(320px,85vw)] z-50 bg-surface border border-line rounded-xl shadow-xl p-3 max-h-80 overflow-y-auto">
+            <h3 className="font-bold text-sm mb-2">Pengingat pelaporan</h3>
+            {!reminders.length && <p className="text-xs text-muted">Tidak ada laporan yang menunggu.</p>}
+            {reminders.map(r=><button key={r.week.id+r.kind} className="block w-full text-left p-2 border-b border-line hover:bg-primary-50 text-xs" onClick={()=>{setShowReminders(false);onReminder?.(r)}}><b>{r.kind === 'PEMASUKAN'?'Pemasukan':'Pengeluaran'} · {r.week.id}</b><br/>Tenggat {r.week.deadline} · {r.status.replaceAll('_',' ').toLowerCase()}</button>)}
+          </div></>}
         </div>
-
-        {/* Notification Bell */}
-        <button
-          className="w-9 h-9 rounded-full border border-line bg-surface flex items-center justify-center text-muted hover:text-primary hover:bg-primary-50 transition-colors relative cursor-pointer"
-          title="Notifikasi"
-          aria-label="Notifikasi"
-        >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-primary" />
-        </button>
 
         {/* Refresh data aman: tidak menghapus atau membangkitkan ulang seeder */}
         <button
@@ -108,7 +101,7 @@ export const Navbar = ({ onRefreshData, wilayahData = [], activeTabTitle = 'Dash
         </button>
 
         {/* Scope / Role Chip ("PUSAT · 8 Huria") */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-50 border border-primary-100">
+        <div className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-50 border border-primary-100">
           <span className="w-2 h-2 rounded-full bg-primary" />
           <span className="text-xs font-bold text-primary tracking-wide whitespace-nowrap">
             {scopeChipText}

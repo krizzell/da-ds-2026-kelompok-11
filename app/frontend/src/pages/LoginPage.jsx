@@ -40,8 +40,8 @@ export const LoginPage = () => {
     if (!password) {
       setPasswordError('Kata sandi wajib diisi')
       isValid = false
-    } else if (password.length < 6) {
-      setPasswordError('Kata sandi minimal 6 karakter')
+    } else if (password.length < 10) {
+      setPasswordError('Kata sandi minimal 10 karakter')
       isValid = false
     }
 
@@ -60,9 +60,9 @@ export const LoginPage = () => {
     }
   }
 
-  const handleFillTestAccount = (testEmail, testPassword) => {
+  const handleFillTestAccount = (testEmail) => {
     setEmail(testEmail)
-    setPassword(testPassword)
+    setPassword('')
     setEmailError('')
     setPasswordError('')
     setLocalError(null)
@@ -197,7 +197,7 @@ export const LoginPage = () => {
                     setEmail(e.target.value)
                     if (emailError) setEmailError('')
                   }}
-                  placeholder="contoh: pusat@hkbp.or.id"
+                  placeholder="contoh: pusat@hkbp.test"
                   className={`w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm text-ink bg-surface outline-none transition-all duration-150 ${
                     emailError
                       ? 'border-danger focus:ring-2 focus:ring-danger/20'
@@ -274,12 +274,12 @@ export const LoginPage = () => {
           {/* Quick-fill Test Accounts */}
           <div className="mt-6 pt-5 border-t border-line">
             <div className="text-xs font-semibold text-muted mb-2.5">
-              Akun Uji Coba (Klik untuk mengisi cepat):
+              Akun development (klik untuk mengisi email; gunakan password saat seed):
             </div>
             <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => handleFillTestAccount('pusat@hkbp.or.id', 'Admin123#')}
+                onClick={() => handleFillTestAccount('pusat@hkbp.test')}
                 className="flex items-center justify-between p-2.5 rounded-xl bg-canvas border border-line text-ink hover:bg-primary-50 hover:border-primary-200 transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -289,39 +289,39 @@ export const LoginPage = () => {
                   </span>
                 </div>
                 <span className="text-[11px] text-muted font-mono shrink-0 ml-2">
-                  pusat@hkbp.or.id
+                  pusat@hkbp.test
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => handleFillTestAccount('admin.sudirman@hkbp.or.id', 'Admin123#')}
+                onClick={() => handleFillTestAccount('balige@hkbp.test')}
                 className="flex items-center justify-between p-2.5 rounded-xl bg-canvas border border-line text-ink hover:bg-primary-50 hover:border-primary-200 transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Building className="w-4 h-4 text-primary shrink-0" />
                   <span className="text-xs font-semibold truncate">
-                    Huria (HKBP Sudirman Jakarta)
+                    Huria (HKBP Balige)
                   </span>
                 </div>
                 <span className="text-[11px] text-muted font-mono shrink-0 ml-2">
-                  admin.sudirman@...
+                  balige@hkbp.test
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => handleFillTestAccount('admin.pearaja@hkbp.or.id', 'Admin123#')}
+                onClick={() => handleFillTestAccount('simaremarejae@hkbp.test')}
                 className="flex items-center justify-between p-2.5 rounded-xl bg-canvas border border-line text-ink hover:bg-primary-50 hover:border-primary-200 transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Building className="w-4 h-4 text-primary shrink-0" />
                   <span className="text-xs font-semibold truncate">
-                    Huria (HKBP Pearaja Tarutung)
+                    Huria (HKBP Simaremare Jae)
                   </span>
                 </div>
                 <span className="text-[11px] text-muted font-mono shrink-0 ml-2">
-                  admin.pearaja@...
+                  simaremarejae@hkbp.test
                 </span>
               </button>
             </div>
