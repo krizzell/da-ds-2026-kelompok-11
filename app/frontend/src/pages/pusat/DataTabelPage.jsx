@@ -17,15 +17,75 @@ import {
   RotateCcw,
   Filter,
   X,
+  Info,
 } from 'lucide-react'
 import { formatRupiah, formatDate, exportToCSV, getISOWeek } from '../../utils/formatters'
 import { HkCheckbox } from '../../components/FilterControls'
+
+const BULAN_ID = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+]
+
+// Helper mengekstrak informasi Tanggal, Bulan, dan Minggu ISO secara konsisten untuk tabel & Excel
+function extractTimeMeta(dateStr, fallbackFilters = {}) {
+  if (dateStr && /^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+    const cleanDate = dateStr.substring(0, 10)
+    const year = cleanDate.substring(0, 4)
+    const monthNum = parseInt(cleanDate.substring(5, 7), 10)
+    const monthName =
+      monthNum >= 1 && monthNum <= 12
+        ? `${BULAN_ID[monthNum - 1]} ${year}`
+        : cleanDate.substring(0, 7)
+    const weekNum = getISOWeek(cleanDate)
+    return {
+      tanggal: cleanDate,
+      bulan: monthName,
+      mingguKe: weekNum ? `Minggu ke-${weekNum} (${year})` : '-',
+    }
+  }
+
+  // Fallback jika tabel agregasi tidak memiliki tanggal tunggal (mengambil dari filter aktif)
+  const tahun = fallbackFilters?.tahun || 'Semua Tahun'
+  const bulanIdx = fallbackFilters?.bulan ? parseInt(fallbackFilters.bulan, 10) : NaN
+  const bulanLabel =
+    !isNaN(bulanIdx) && bulanIdx >= 1 && bulanIdx <= 12
+      ? `${BULAN_ID[bulanIdx - 1]}${fallbackFilters?.tahun ? ` ${fallbackFilters.tahun}` : ''}`
+      : fallbackFilters?.tahun
+      ? `Semua Bulan (${fallbackFilters.tahun})`
+      : 'Semua Bulan'
+  const mingguLabel = fallbackFilters?.mingguISO
+    ? `Minggu ke-${fallbackFilters.mingguISO}${fallbackFilters?.tahun ? ` (${fallbackFilters.tahun})` : ''}`
+    : 'Semua Minggu'
+  const rentangTanggal =
+    fallbackFilters?.startDate || fallbackFilters?.endDate
+      ? `${fallbackFilters.startDate || 'Awal'} s/d ${fallbackFilters.endDate || 'Akhir'}`
+      : `Tahun ${tahun}`
+
+  return {
+    tanggal: rentangTanggal,
+    bulan: bulanLabel,
+    mingguKe: mingguLabel,
+  }
+}
 
 // 1. DEFINISI METRIK KEUANGAN PER TABEL
 const TABLE_METRICS = {
   RingkasanHuria: [
     { id: 'avgPeleanPerMinggu', label: 'Rata-rata Pelean / Minggu', unit: 'Rp', isCurrency: true },
-    { id: 'totalPelean', label: 'Total Pelean Minggu', unit: 'Rp', isCurrency: true },
+    { id: 'totalPelean', label: 'Total Pelean (1 + 2)', unit: 'Rp', isCurrency: true },
+    { id: 'pelean1Total', label: 'Total Pelean 1 (1a + 1b · Pusat)', unit: 'Rp', isCurrency: true },
+    { id: 'pelean2Total', label: 'Total Pelean 2 (2a + 2b · Huria & Pendidikan)', unit: 'Rp', isCurrency: true },
     { id: 'totalPemasukan', label: 'Total Pemasukan Jemaat', unit: 'Rp', isCurrency: true },
     { id: 'totalSetoranPusat', label: 'Total Setoran ke Pusat', unit: 'Rp', isCurrency: true },
     { id: 'avgKehadiran', label: 'Rata-rata Kehadiran', unit: 'Jiwa', isCurrency: false },
@@ -34,7 +94,9 @@ const TABLE_METRICS = {
     { id: 'nominal', label: 'Nominal Pemasukan', unit: 'Rp', isCurrency: true },
   ],
   SesiIbadah: [
-    { id: 'totalPelean', label: 'Total Pelean Sesi', unit: 'Rp', isCurrency: true },
+    { id: 'totalPelean', label: 'Total Pelean Sesi (1 + 2)', unit: 'Rp', isCurrency: true },
+    { id: 'pelean1Total', label: 'Total Pelean 1 (1a + 1b · Pusat)', unit: 'Rp', isCurrency: true },
+    { id: 'pelean2Total', label: 'Total Pelean 2 (2a + 2b · Huria & Pendidikan)', unit: 'Rp', isCurrency: true },
     { id: 'pelean1a', label: 'Pelean 1a (Pusat)', unit: 'Rp', isCurrency: true },
     { id: 'pelean1b', label: 'Pelean 1b (Pusat)', unit: 'Rp', isCurrency: true },
     { id: 'pelean2a', label: 'Pelean 2a (Huria)', unit: 'Rp', isCurrency: true },
@@ -63,6 +125,16 @@ const METRIC_PRESETS = {
     { id: 'lt_50m', label: '< 50 Juta', min: null, max: 50000000 },
     { id: '50m_200m', label: '50 – 200 Juta', min: 50000000, max: 200000000 },
     { id: 'gt_200m', label: '> 200 Juta', min: 200000000, max: null },
+  ],
+  pelean1Total: [
+    { id: 'lt_10m', label: '< 10 Juta', min: null, max: 10000000 },
+    { id: '10m_50m', label: '10 – 50 Juta', min: 10000000, max: 50000000 },
+    { id: 'gt_50m', label: '> 50 Juta', min: 50000000, max: null },
+  ],
+  pelean2Total: [
+    { id: 'lt_10m', label: '< 10 Juta', min: null, max: 10000000 },
+    { id: '10m_50m', label: '10 – 50 Juta', min: 10000000, max: 50000000 },
+    { id: 'gt_50m', label: '> 50 Juta', min: 50000000, max: null },
   ],
   totalPemasukan: [
     { id: 'lt_50m', label: '< 50 Juta', min: null, max: 50000000 },
@@ -122,86 +194,105 @@ const METRIC_PRESETS = {
   ],
 }
 
-// 3. DEFINISI KOLOM EKSPOR KUSTOM PER TABEL
+// 3. DEFINISI KOLOM EKSPOR KUSTOM & STANDAR PER TABEL (Sudah memuat info waktu & pembeda Pelean 1 vs Pelean 2)
 const EXPORT_COLUMNS_BY_TABLE = {
   RingkasanHuria: [
     { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'resort', label: 'Resort' },
     { key: 'distrik', label: 'Distrik' },
-    { key: 'jumlahMinggu', label: 'Minggu' },
-    { key: 'avgPeleanPerMinggu', label: 'Rata-rata / Minggu' },
-    { key: 'totalPelean', label: 'Total Pelean' },
-    { key: 'totalPemasukan', label: 'Total Pemasukan' },
-    { key: 'totalSetoranPusat', label: 'Setoran Pusat' },
-    { key: 'avgKehadiran', label: 'Kehadiran (Rata²)' },
-    { key: 'kategori', label: 'Status Ambang' },
+    { key: 'bulan', label: 'Periode Bulan' },
+    { key: 'mingguKe', label: 'Periode Minggu' },
+    { key: 'tanggal', label: 'Rentang Tanggal' },
+    { key: 'jumlahMinggu', label: 'Jumlah Minggu Tercatat' },
+    { key: 'avgPeleanPerMinggu', label: 'Rata-rata Pelean / Minggu (Rp)' },
+    { key: 'pelean1Total', label: 'Total Pelean 1 (1a + 1b · Pusat) (Rp)' },
+    { key: 'pelean2Total', label: 'Total Pelean 2 (2a + 2b · Huria & Pendidikan) (Rp)' },
+    { key: 'totalPelean', label: 'Total Pelean Keseluruhan (Rp)' },
+    { key: 'totalPemasukan', label: 'Total Pemasukan Jemaat (Rp)' },
+    { key: 'totalSetoranPusat', label: 'Total Setoran ke Pusat (Rp)' },
+    { key: 'avgKehadiran', label: 'Rata-rata Kehadiran (Jiwa)' },
+    { key: 'kategori', label: 'Status Ambang Pelean' },
   ],
   PemasukanJemaat: [
-    { key: 'id', label: 'ID' },
-    { key: 'huria', label: 'Huria' },
+    { key: 'id', label: 'ID Transaksi' },
+    { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'resort', label: 'Resort' },
     { key: 'distrik', label: 'Distrik' },
-    { key: 'tanggal', label: 'Tanggal' },
-    { key: 'kategori', label: 'Kategori' },
-    { key: 'nominal', label: 'Nominal' },
-    { key: 'keterangan', label: 'Keterangan' },
+    { key: 'tanggal', label: 'Tanggal Transaksi' },
+    { key: 'bulan', label: 'Bulan' },
+    { key: 'mingguKe', label: 'Minggu Ke-' },
+    { key: 'kategori', label: 'Kategori Pemasukan' },
+    { key: 'kelompokPelean', label: 'Kelompok Pelean / Jenis' },
+    { key: 'nominal', label: 'Nominal (Rp)' },
+    { key: 'keterangan', label: 'Keterangan Transaksi' },
   ],
   SesiIbadah: [
-    { key: 'id', label: 'ID' },
-    { key: 'huria', label: 'Huria' },
+    { key: 'id', label: 'ID Sesi' },
+    { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'distrik', label: 'Distrik' },
-    { key: 'namaSesi', label: 'Sesi Ibadah' },
-    { key: 'tanggal', label: 'Tanggal' },
-    { key: 'jumlahHadir', label: 'Kehadiran' },
-    { key: 'pelean1a', label: 'Pelean 1a' },
-    { key: 'pelean1b', label: 'Pelean 1b' },
-    { key: 'pelean2a', label: 'Pelean 2a' },
-    { key: 'pelean2b', label: 'Pelean 2b' },
-    { key: 'totalPelean', label: 'Total Pelean' },
+    { key: 'namaSesi', label: 'Nama Sesi Ibadah' },
+    { key: 'tanggal', label: 'Tanggal Ibadah' },
+    { key: 'bulan', label: 'Bulan' },
+    { key: 'mingguKe', label: 'Minggu Ke-' },
+    { key: 'jumlahHadir', label: 'Jumlah Kehadiran (Jiwa)' },
+    { key: 'pelean1a', label: 'Pelean 1a - Pusat (Rp)' },
+    { key: 'pelean1b', label: 'Pelean 1b - Pusat (Rp)' },
+    { key: 'pelean1Total', label: 'Subtotal Pelean 1 [1a + 1b] (Rp)' },
+    { key: 'pelean2a', label: 'Pelean 2a - Huria (Rp)' },
+    { key: 'pelean2b', label: 'Pelean 2b - Pendidikan (Rp)' },
+    { key: 'pelean2Total', label: 'Subtotal Pelean 2 [2a + 2b] (Rp)' },
+    { key: 'totalPelean', label: 'Total Pelean Sesi [Pelean 1 + Pelean 2] (Rp)' },
   ],
   AlokasiTransaksi: [
     { key: 'id', label: 'ID Alokasi' },
-    { key: 'huria', label: 'Huria' },
+    { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'distrik', label: 'Distrik' },
-    { key: 'idTransaksi', label: 'ID Transaksi' },
-    { key: 'peruntukan', label: 'Peruntukan' },
-    { key: 'nominal', label: 'Nominal' },
-    { key: 'tanggal', label: 'Tanggal' },
+    { key: 'idTransaksi', label: 'ID Transaksi Induk' },
+    { key: 'tanggal', label: 'Tanggal Transaksi' },
+    { key: 'bulan', label: 'Bulan' },
+    { key: 'mingguKe', label: 'Minggu Ke-' },
+    { key: 'peruntukan', label: 'Peruntukan Dana' },
+    { key: 'nominal', label: 'Nominal Alokasi (Rp)' },
   ],
   SetoranPusat: [
     { key: 'id', label: 'ID Setoran' },
-    { key: 'huria', label: 'Huria' },
+    { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'distrik', label: 'Distrik' },
-    { key: 'periode', label: 'Periode' },
+    { key: 'periode', label: 'Periode Laporan' },
     { key: 'tanggalSetor', label: 'Tanggal Setor' },
-    { key: 'totalSetoran', label: 'Total Setoran' },
-    { key: 'keterangan', label: 'Keterangan' },
+    { key: 'bulan', label: 'Bulan Setor' },
+    { key: 'mingguKe', label: 'Minggu Setor Ke-' },
+    { key: 'totalSetoran', label: 'Total Setoran ke Pusat (Rp)' },
+    { key: 'keterangan', label: 'Keterangan Setoran' },
   ],
   RincianSetoranPusat: [
     { key: 'id', label: 'ID Rincian' },
-    { key: 'huria', label: 'Huria' },
+    { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'distrik', label: 'Distrik' },
     { key: 'idSetoran', label: 'ID Setoran' },
     { key: 'idAlokasi', label: 'ID Alokasi' },
-    { key: 'nominalDilunasi', label: 'Nominal Dilunasi' },
+    { key: 'tanggal', label: 'Tanggal Setor' },
+    { key: 'bulan', label: 'Bulan' },
+    { key: 'mingguKe', label: 'Minggu Ke-' },
+    { key: 'nominalDilunasi', label: 'Nominal Dilunasi (Rp)' },
   ],
   KategoriPemasukan: [
     { key: 'id', label: 'ID Kategori' },
-    { key: 'huria', label: 'Huria' },
+    { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'distrik', label: 'Distrik' },
-    { key: 'namaKategori', label: 'Nama Kategori' },
+    { key: 'namaKategori', label: 'Nama Kategori Pemasukan' },
     { key: 'kategoriInduk', label: 'Kategori Induk' },
   ],
   Lunggu: [
     { key: 'id', label: 'ID Lunggu' },
-    { key: 'huria', label: 'Huria' },
+    { key: 'huria', label: 'Gereja (Huria)' },
     { key: 'distrik', label: 'Distrik' },
     { key: 'namaLunggu', label: 'Nama Lunggu (Sektor)' },
-    { key: 'keterangan', label: 'Keterangan' },
+    { key: 'keterangan', label: 'Keterangan Wilayah Lunggu' },
   ],
 }
 
-export const DataTabelPage = ({ wilayahData = [], filters }) => {
+export const DataTabelPage = ({ wilayahData = [], filters = {} }) => {
   const { user } = useAuth()
   const [selectedTable, setSelectedTable] = useState('RingkasanHuria')
   const [searchTerm, setSearchTerm] = useState('')
@@ -223,16 +314,15 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
   // Metrik Keuangan yang sedang aktif difilter
   const [selectedMetric, setSelectedMetric] = useState('avgPeleanPerMinggu')
 
-  // Filter Ambang Batas State:
-  // rangeMode: 'preset' (Pilihan Cepat) | 'operator' (Ambang Batas <, <=, >, >=)
+  // Filter Ambang Batas State
   const [rangeMode, setRangeMode] = useState('preset')
-  const [rangePreset, setRangePreset] = useState('all') // 'all' | preset id
-  const [rangeOp, setRangeOp] = useState('<') // '<' | '<=' | '>' | '>=' | '='
+  const [rangePreset, setRangePreset] = useState('all')
+  const [rangeOp, setRangeOp] = useState('<')
   const [rangeVal, setRangeVal] = useState('')
 
   // Sorting State
   const [sortField, setSortField] = useState('avgPeleanPerMinggu')
-  const [sortDirection, setSortDirection] = useState('desc') // 'asc' | 'desc'
+  const [sortDirection, setSortDirection] = useState('desc')
 
   // Close dropdown & custom export panel on outside click
   useEffect(() => {
@@ -258,13 +348,19 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
 
     const selectedDistriks = Array.isArray(filters.distrik)
       ? filters.distrik
-      : filters.distrik ? [filters.distrik] : []
+      : filters.distrik
+      ? [filters.distrik]
+      : []
     const selectedResorts = Array.isArray(filters.resort)
       ? filters.resort
-      : filters.resort ? [filters.resort] : []
+      : filters.resort
+      ? [filters.resort]
+      : []
     const selectedHurias = Array.isArray(filters.huria)
       ? filters.huria
-      : filters.huria ? [filters.huria] : []
+      : filters.huria
+      ? [filters.huria]
+      : []
 
     distriks.forEach((d) => {
       if (
@@ -327,7 +423,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     return true
   }
 
-  // Hitung agregasi keuangan per gereja (Huria)
+  // Hitung agregasi keuangan per gereja (Huria), memisahkan Pelean 1 dan Pelean 2
   const huriaFinancialMap = useMemo(() => {
     const map = new Map()
 
@@ -335,6 +431,8 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       const sundayMap = new Map()
       let totalAttendance = 0
       let attendanceCount = 0
+      let pelean1Total = 0
+      let pelean2Total = 0
 
       ;(h.SesiIbadah || []).forEach((sesi) => {
         if (!isDateInFilter(sesi.Tanggal)) return
@@ -342,7 +440,12 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
         const p1b = (sesi.Pelean || []).find((p) => p.Jenis === '1b')?.Nominal || 0
         const p2a = (sesi.Pelean || []).find((p) => p.Jenis === '2a')?.Nominal || 0
         const p2b = (sesi.Pelean || []).find((p) => p.Jenis === '2b')?.Nominal || 0
-        const sesiTotal = p1a + p1b + p2a + p2b
+        const sesiP1 = p1a + p1b
+        const sesiP2 = p2a + p2b
+        const sesiTotal = sesiP1 + sesiP2
+
+        pelean1Total += sesiP1
+        pelean2Total += sesiP2
 
         const tgl = sesi.Tanggal || 'tanpa_tanggal'
         sundayMap.set(tgl, (sundayMap.get(tgl) || 0) + sesiTotal)
@@ -397,6 +500,8 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
 
       map.set(h.NamaHuria, {
         totalPelean,
+        pelean1Total,
+        pelean2Total,
         jumlahMinggu,
         avgPeleanPerMinggu,
         totalPemasukan,
@@ -408,14 +513,32 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     return map
   }, [filteredHurias, filters])
 
+  // Helper identifikasi kelompok Pelean 1 vs Pelean 2 dari kategori/keterangan transaksi
+  const detectPeleanGroup = (kategoriName = '', keterangan = '') => {
+    const text = `${kategoriName} ${keterangan}`.toLowerCase()
+    if (text.includes('1a') || text.includes('1b') || text.includes('pelean 1') || text.includes('pelean i')) {
+      return 'Pelean 1 (Pusat)'
+    }
+    if (text.includes('2a') || text.includes('2b') || text.includes('pelean 2') || text.includes('pelean ii')) {
+      return 'Pelean 2 (Huria & Pendidikan)'
+    }
+    if (text.includes('pelean')) {
+      return 'Pelean Umum'
+    }
+    return 'Non-Pelean / Pemasukan Lain'
+  }
+
   // Extract tabular dataset based on selected table
   const rawTableData = useMemo(() => {
     const rows = []
+    const defaultTimeMeta = extractTimeMeta(null, filters)
 
     if (selectedTable === 'RingkasanHuria') {
       filteredHurias.forEach((h) => {
         const stats = huriaFinancialMap.get(h.NamaHuria) || {
           totalPelean: 0,
+          pelean1Total: 0,
+          pelean2Total: 0,
           jumlahMinggu: 0,
           avgPeleanPerMinggu: 0,
           totalPemasukan: 0,
@@ -438,7 +561,12 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
           huria: h.NamaHuria,
           resort: h.resortName || '-',
           distrik: h.distrikName || '-',
+          tanggal: defaultTimeMeta.tanggal,
+          bulan: defaultTimeMeta.bulan,
+          mingguKe: defaultTimeMeta.mingguKe,
           jumlahMinggu: stats.jumlahMinggu,
+          pelean1Total: stats.pelean1Total,
+          pelean2Total: stats.pelean2Total,
           totalPelean: stats.totalPelean,
           avgPeleanPerMinggu: avg,
           totalPemasukan: stats.totalPemasukan,
@@ -453,15 +581,20 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
           ;(h.PemasukanJemaat || []).forEach((item) => {
             if (isDateInFilter(item.Tanggal)) {
               const kat = (h.KategoriPemasukan || []).find((k) => k.IdKategori === item.IdKategori)
+              const katLabel = kat?.NamaKategori || item.IdKategori
+              const timeMeta = extractTimeMeta(item.Tanggal, filters)
               rows.push({
                 id: item.IdTransaksi,
                 huria: h.NamaHuria,
-                resort: h.resortName,
+                resort: h.resortName || '-',
                 distrik: h.distrikName || '-',
-                tanggal: item.Tanggal,
-                kategori: kat?.NamaKategori || item.IdKategori,
+                tanggal: timeMeta.tanggal,
+                bulan: timeMeta.bulan,
+                mingguKe: timeMeta.mingguKe,
+                kategori: katLabel,
+                kelompokPelean: detectPeleanGroup(katLabel, item.Keterangan),
                 nominal: item.Nominal,
-                keterangan: item.Keterangan,
+                keterangan: item.Keterangan || '-',
               })
             }
           })
@@ -472,20 +605,27 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
               const p1b = (item.Pelean || []).find((p) => p.Jenis === '1b')?.Nominal || 0
               const p2a = (item.Pelean || []).find((p) => p.Jenis === '2a')?.Nominal || 0
               const p2b = (item.Pelean || []).find((p) => p.Jenis === '2b')?.Nominal || 0
-              const totalPelean = p1a + p1b + p2a + p2b
+              const pelean1Total = p1a + p1b
+              const pelean2Total = p2a + p2b
+              const totalPelean = pelean1Total + pelean2Total
+              const timeMeta = extractTimeMeta(item.Tanggal, filters)
 
               rows.push({
                 id: item.IdSesi,
                 huria: h.NamaHuria,
                 distrik: h.distrikName || '-',
                 namaSesi: item.NamaSesi,
-                tanggal: item.Tanggal,
+                tanggal: timeMeta.tanggal,
+                bulan: timeMeta.bulan,
+                mingguKe: timeMeta.mingguKe,
                 jamMulai: item.JamMulai,
                 jumlahHadir: item.JumlahHadir,
                 pelean1a: p1a,
                 pelean1b: p1b,
+                pelean1Total,
                 pelean2a: p2a,
                 pelean2b: p2b,
+                pelean2Total,
                 totalPelean,
               })
             }
@@ -494,26 +634,32 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
           ;(h.AlokasiTransaksi || []).forEach((item) => {
             const parent = (h.PemasukanJemaat || []).find((t) => t.IdTransaksi === item.IdTransaksi)
             if (parent && !isDateInFilter(parent.Tanggal)) return
+            const timeMeta = extractTimeMeta(parent?.Tanggal, filters)
 
             rows.push({
               id: item.IdAlokasi,
               huria: h.NamaHuria,
               distrik: h.distrikName || '-',
               idTransaksi: item.IdTransaksi,
+              tanggal: timeMeta.tanggal,
+              bulan: timeMeta.bulan,
+              mingguKe: timeMeta.mingguKe,
               peruntukan: item.Peruntukan,
               nominal: item.Nominal,
-              tanggal: parent?.Tanggal || '-',
             })
           })
         } else if (selectedTable === 'SetoranPusat') {
           ;(h.SetoranPusat || []).forEach((item) => {
             if (isDateInFilter(item.TanggalSetor)) {
+              const timeMeta = extractTimeMeta(item.TanggalSetor, filters)
               rows.push({
                 id: item.IdSetoran,
                 huria: h.NamaHuria,
                 distrik: h.distrikName || '-',
                 periode: item.Periode,
-                tanggalSetor: item.TanggalSetor,
+                tanggalSetor: timeMeta.tanggal,
+                bulan: timeMeta.bulan,
+                mingguKe: timeMeta.mingguKe,
                 totalSetoran: item.TotalSetoran,
                 keterangan: item.Keterangan || 'Setoran Pusat',
               })
@@ -521,12 +667,17 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
           })
         } else if (selectedTable === 'RincianSetoranPusat') {
           ;(h.RincianSetoranPusat || []).forEach((item) => {
+            const parentSetoran = (h.SetoranPusat || []).find((s) => s.IdSetoran === item.IdSetoran)
+            const timeMeta = extractTimeMeta(parentSetoran?.TanggalSetor, filters)
             rows.push({
               id: item.IdRincian,
               huria: h.NamaHuria,
               distrik: h.distrikName || '-',
               idSetoran: item.IdSetoran,
               idAlokasi: item.IdAlokasi,
+              tanggal: timeMeta.tanggal,
+              bulan: timeMeta.bulan,
+              mingguKe: timeMeta.mingguKe,
               nominalDilunasi: item.NominalDilunasi,
             })
           })
@@ -574,13 +725,10 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     [selectedTable]
   )
 
-  const isHuria = (user?.role || '').toUpperCase() === 'HURIA'
-
   // Metrik aktif & preset yang tersedia
   const currentTableMetrics = TABLE_METRICS[selectedTable] || []
   const activeMetricObj =
-    currentTableMetrics.find((m) => m.id === selectedMetric) ||
-    currentTableMetrics[0]
+    currentTableMetrics.find((m) => m.id === selectedMetric) || currentTableMetrics[0]
 
   const activeMetricPresets = useMemo(() => {
     if (selectedTable === 'SesiIbadah' && selectedMetric === 'totalPelean') {
@@ -656,20 +804,12 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     }
 
     return null
-  }, [
-    activeMetricObj,
-    rangeMode,
-    rangePreset,
-    rangeOp,
-    rangeVal,
-    activeMetricPresets,
-  ])
+  }, [activeMetricObj, rangeMode, rangePreset, rangeOp, rangeVal, activeMetricPresets])
 
   // Filter dengan Universal Range & Search Term & Sorting
   const filteredData = useMemo(() => {
     let list = rawTableData
 
-    // 1. Terapkan filter ambang batas jika aktif
     const isFilterActive =
       (rangeMode === 'preset' && rangePreset !== 'all') ||
       (rangeMode === 'operator' && rangeVal !== '')
@@ -678,7 +818,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       list = list.filter((row) => passesRange(row[selectedMetric]))
     }
 
-    // 2. Pencarian teks
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase()
       list = list.filter((row) =>
@@ -686,19 +825,16 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       )
     }
 
-    // 3. Pengurutan (Sorting) Konsisten & Stabil
     if (sortField) {
       list = [...list].sort((a, b) => {
         let aVal = a[sortField]
         let bVal = b[sortField]
 
-        // Null / undefined handling
         if (aVal === null || aVal === undefined) return sortDirection === 'asc' ? 1 : -1
         if (bVal === null || bVal === undefined) return sortDirection === 'asc' ? -1 : 1
 
         let diff = 0
 
-        // 1. Numerik (angka murni atau string numerik)
         const aNum =
           typeof aVal === 'number'
             ? aVal
@@ -714,25 +850,20 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
 
         if (!isNaN(aNum) && !isNaN(bNum)) {
           diff = aNum - bNum
-        }
-        // 2. Tanggal ISO (YYYY-MM-DD)
-        else if (
+        } else if (
           typeof aVal === 'string' &&
           typeof bVal === 'string' &&
           /^\d{4}-\d{2}-\d{2}/.test(aVal) &&
           /^\d{4}-\d{2}-\d{2}/.test(bVal)
         ) {
           diff = new Date(aVal).getTime() - new Date(bVal).getTime()
-        }
-        // 3. Teks alfanumerik alami dengan bahasa Indonesia
-        else {
+        } else {
           diff = String(aVal).localeCompare(String(bVal), 'id', {
             numeric: true,
             sensitivity: 'base',
           })
         }
 
-        // 4. Stable tie-breaker: jika nilainya identik, urutkan sekunder berdasarkan id agar konsisten di setiap halaman
         if (diff === 0) {
           const aId = String(a.id || a.idTransaksi || a.tanggal || '')
           const bId = String(b.id || b.idTransaksi || b.tanggal || '')
@@ -765,6 +896,8 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       const numericFields = new Set([
         'nominal',
         'totalPelean',
+        'pelean1Total',
+        'pelean2Total',
         'totalPemasukan',
         'totalSetoranPusat',
         'totalSetoran',
@@ -783,7 +916,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     setCurrentPage(1)
   }
 
-  // Helper render header kolom tabel dengan indikator sort yang visual dan konsisten
   const renderSortableHeader = (field, label, align = 'left', extraClass = '') => {
     const isSorted = sortField === field
     const isAsc = isSorted && sortDirection === 'asc'
@@ -830,7 +962,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     )
   }
 
-  // Handler pergantian tabel
   const handleSelectTable = (tableId) => {
     setSelectedTable(tableId)
     setCurrentPage(1)
@@ -838,13 +969,11 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     setIsTableDropdownOpen(false)
     setIsCustomExportOpen(false)
 
-    // Sinkronkan kolom ekspor kustom dengan tabel yang baru dipilih
     const defaultCols = (EXPORT_COLUMNS_BY_TABLE[tableId] || []).map((c) => c.key)
     setSelectedExportColumns(defaultCols)
     setExportDistrikFilter('ALL')
     setExportScope('filtered')
 
-    // Set default metric & sort for this table
     const availableMetrics = TABLE_METRICS[tableId] || []
     if (availableMetrics.length > 0) {
       setSelectedMetric(availableMetrics[0].id)
@@ -858,7 +987,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     setRangeVal('')
   }
 
-  // Handler pergantian metrik yang difilter
   const handleSelectMetric = (metricId) => {
     setSelectedMetric(metricId)
     setSortField(metricId)
@@ -868,7 +996,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     setCurrentPage(1)
   }
 
-  // Handler reset filter
   const handleResetFilter = () => {
     setRangePreset('all')
     setRangeVal('')
@@ -909,14 +1036,31 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     setSelectedRows(next)
   }
 
-  // Export to CSV bawaan (tidak diubah perilakunya agar tetap kompatibel)
+  // Helper membentuk baris rapi untuk CSV/Excel dengan header berlabel jelas & informasi konteks
+  const shapeRowsForExcel = (rows, columnsToUse) => {
+    return rows.map((row, idx) => {
+      const shaped = {
+        No: idx + 1,
+        'Nama Tabel': activeTableMeta.label,
+      }
+      columnsToUse.forEach((col) => {
+        const rawVal = row[col.key]
+        shaped[col.label] =
+          rawVal === null || rawVal === undefined || rawVal === '' ? '-' : rawVal
+      })
+      return shaped
+    })
+  }
+
+  // Export to CSV standar (memakai seluruh kolom terstruktur yang sudah punya info waktu & Pelean 1/2)
   const handleExportCSV = () => {
     const dataToExport =
       selectedRows.size > 0
         ? filteredData.filter((r) => selectedRows.has(r.id))
         : filteredData
+    const shapedRows = shapeRowsForExcel(dataToExport, currentExportColumns)
     exportToCSV(
-      dataToExport,
+      shapedRows,
       `tabel_${selectedTable}_${new Date().toISOString().substring(0, 10)}.csv`
     )
   }
@@ -928,12 +1072,29 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     )
   }
 
-  // Terapkan preset cepat kolom untuk RingkasanHuria (misalnya Total Pelean & Total Pemasukan)
-  const applyPeleanPemasukanPreset = () => {
+  // Preset cepat untuk langsung mencentang kolom waktu + Pelean 1 & Pelean 2
+  const applyPeleanAndTimePreset = () => {
     const availableKeys = new Set(currentExportColumns.map((c) => c.key))
-    const presetCols = ['huria', 'distrik', 'totalPelean', 'totalPemasukan'].filter((k) =>
-      availableKeys.has(k)
-    )
+    const priorityKeys = [
+      'huria',
+      'distrik',
+      'namaSesi',
+      'tanggal',
+      'tanggalSetor',
+      'bulan',
+      'mingguKe',
+      'pelean1a',
+      'pelean1b',
+      'pelean1Total',
+      'pelean2a',
+      'pelean2b',
+      'pelean2Total',
+      'totalPelean',
+      'totalPemasukan',
+      'nominal',
+      'totalSetoran',
+    ]
+    const presetCols = priorityKeys.filter((k) => availableKeys.has(k))
     if (presetCols.length > 0) {
       setSelectedExportColumns(presetCols)
     }
@@ -953,7 +1114,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
     return baseRows
   }, [filteredData, selectedRows, exportScope, exportDistrikFilter])
 
-  // Handler Ekspor CSV Kustom (hanya kolom & data terpilih)
+  // Handler Ekspor CSV Kustom (hanya kolom & data terpilih dengan header yang jelas untuk Excel)
   const handleCustomExportCSV = () => {
     if (selectedExportColumns.length === 0) return
 
@@ -961,13 +1122,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       selectedExportColumns.includes(col.key)
     )
 
-    const shapedRows = customExportCandidateRows.map((row) => {
-      const obj = {}
-      orderedColumns.forEach((col) => {
-        obj[col.label] = row[col.key] ?? ''
-      })
-      return obj
-    })
+    const shapedRows = shapeRowsForExcel(customExportCandidateRows, orderedColumns)
 
     const distrikSuffix =
       exportDistrikFilter !== 'ALL'
@@ -986,21 +1141,75 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       id: 'RingkasanHuria',
       dbName: 'ringkasan_keuangan_huria',
       label: 'Ringkasan Keuangan Gereja (Huria)',
+      description:
+        'Rekapitulasi performa keuangan tiap gereja (Huria) per periode filter aktif: menampilkan rata-rata pelean mingguan, pemisahan Total Pelean 1 (1a+1b untuk Pusat) dan Total Pelean 2 (2a+2b untuk Huria & Pendidikan), total pemasukan jemaat, serta realisasi setoran ke Pusat.',
+      note: 'Kolom Bulan, Minggu Ke-, dan Rentang Tanggal mengikuti filter periode yang dipilih. Saat diekspor ke CSV/Excel, kolom Pelean 1 dan Pelean 2 dipisahkan secara eksplisit.',
     },
-    { id: 'PemasukanJemaat', dbName: 'pemasukan_jemaat', label: 'Pemasukan Jemaat' },
-    { id: 'SesiIbadah', dbName: 'sesi_ibadah', label: 'Sesi Ibadah & Pelean' },
-    { id: 'AlokasiTransaksi', dbName: 'alokasi_transaksi', label: 'Alokasi Transaksi' },
-    { id: 'SetoranPusat', dbName: 'setoran_pusat', label: 'Setoran Pusat' },
+    {
+      id: 'PemasukanJemaat',
+      dbName: 'pemasukan_jemaat',
+      label: 'Pemasukan Jemaat',
+      description:
+        'Catatan seluruh transaksi penerimaan dana di tingkat Huria beserta kategori pemasukan, kelompok pelean, nominal, dan keterangan transaksi.',
+      note: 'Setiap baris dilengkapi informasi Tanggal Transaksi, Bulan, dan Minggu Ke- (ISO Week) agar mudah direkap di Excel.',
+    },
+    {
+      id: 'SesiIbadah',
+      dbName: 'sesi_ibadah',
+      label: 'Sesi Ibadah & Pelean',
+      description:
+        'Rincian persembahan (pelean) dan kehadiran jemaat pada setiap jadwal sesi ibadah Minggu maupun ibadah khusus.',
+      note: 'Pelean 1 terdiri dari Pelean 1a & 1b (alokasi Pusat), sedangkan Pelean 2 terdiri dari Pelean 2a (Huria) & 2b (Pendidikan). Keduanya ditampilkan terpisah beserta subtotal masing-masing.',
+    },
+    {
+      id: 'AlokasiTransaksi',
+      dbName: 'alokasi_transaksi',
+      label: 'Alokasi Transaksi',
+      description:
+        'Pembagian pos penggunaan dana dari setiap transaksi pemasukan jemaat, memisahkan bagian untuk Kas Huria maupun kewajiban ke Pusat.',
+      note: 'Menyertakan Tanggal, Bulan, dan Minggu Ke- berdasarkan transaksi induknya.',
+    },
+    {
+      id: 'SetoranPusat',
+      dbName: 'setoran_pusat',
+      label: 'Setoran Pusat',
+      description:
+        'Daftar pengiriman dana setoran dari masing-masing Huria ke Kantor Pusat HKBP beserta periode laporan dan tanggal penyetoran.',
+      note: 'Dilengkapi kolom Bulan Setor dan Minggu Setor Ke- untuk memudahkan pencocokan jadwal setoran mingguan/bulanan.',
+    },
     {
       id: 'RincianSetoranPusat',
       dbName: 'rincian_setoran_pusat',
       label: 'Rincian Setoran Pusat',
+      description:
+        'Detail item alokasi transaksi yang dilunasi pada setiap dokumen penyetoran dana ke Pusat.',
+      note: 'Menampilkan ID Setoran, ID Alokasi, waktu penyetoran (Tanggal, Bulan, Minggu Ke-), dan nominal yang dilunasi.',
     },
-    { id: 'KategoriPemasukan', dbName: 'kategori_pemasukan', label: 'Kategori Pemasukan' },
-    { id: 'Lunggu', dbName: 'lunggu', label: 'Lunggu (Sektor)' },
+    {
+      id: 'KategoriPemasukan',
+      dbName: 'kategori_pemasukan',
+      label: 'Kategori Pemasukan',
+      description:
+        'Daftar master klasifikasi pos penerimaan dana yang digunakan oleh masing-masing Huria beserta relasi kategori induknya.',
+      note: 'Data referensi master per Huria dan Distrik.',
+    },
+    {
+      id: 'Lunggu',
+      dbName: 'lunggu',
+      label: 'Lunggu (Sektor)',
+      description:
+        'Daftar pembagian wilayah pelayanan jemaat (Lunggu / Sektor) yang terdaftar pada masing-masing Huria.',
+      note: 'Data referensi wilayah jemaat per Huria dan Distrik.',
+    },
   ]
 
   const activeTableMeta = tableList.find((t) => t.id === selectedTable) || tableList[0]
+
+  // Ringkasan filter periode aktif untuk ditampilkan di banner keterangan tabel
+  const activePeriodSummary = useMemo(() => {
+    const meta = extractTimeMeta(null, filters)
+    return `${meta.bulan} · ${meta.mingguKe} (${meta.tanggal})`
+  }, [filters])
 
   return (
     <div className="flex flex-col gap-5 w-full font-sans">
@@ -1017,11 +1226,11 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
             <p className="text-xs sm:text-sm text-muted mt-1">
               {(user?.role || '').toUpperCase() === 'HURIA'
                 ? `Data tabel dibatasi khusus untuk catatan jemaat & transaksi keuangan ${user?.namaHuria || 'gereja Anda'}.`
-                : 'Telusuri, saring dengan rentang nominal, dan kelola data keuangan gereja dengan terstruktur.'}
+                : 'Telusuri, saring dengan rentang nominal, dan ekspor data keuangan gereja dengan rincian Pelean 1, Pelean 2, serta periode waktu yang jelas.'}
             </p>
           </div>
           <div className="text-xs font-semibold text-muted">
-            16 Oktober 2026
+            Periode Aktif: <span className="text-ink font-bold">{activePeriodSummary}</span>
           </div>
         </div>
       </div>
@@ -1029,267 +1238,286 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
       {/* 2. TABLE CARD CONTAINER */}
       <div className="relative bg-surface rounded-2xl border border-line shadow-xs w-full">
         {/* Table Title Bar */}
-        <div className="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3 min-w-0 rounded-t-2xl">
-          <div className="min-w-0 flex-1 pr-2">
-            <div className="text-[11px] font-mono text-muted mb-0.5 truncate">
-              {activeTableMeta.dbName}
+        <div className="p-4 sm:p-5 border-b border-line flex flex-col gap-3 rounded-t-2xl">
+          <div className="flex flex-wrap items-start justify-between gap-3 min-w-0">
+            <div className="min-w-0 flex-1 pr-2">
+              <div className="text-[11px] font-mono text-muted mb-0.5 truncate">
+                {activeTableMeta.dbName}
+              </div>
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <h2 className="text-base sm:text-lg font-bold text-ink whitespace-nowrap shrink-0">
+                  {activeTableMeta.label}
+                </h2>
+                <span className="text-[11px] font-semibold text-primary bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-100 whitespace-nowrap shrink-0">
+                  {totalItems} baris dalam cakupan
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 min-w-0 flex-wrap sm:flex-nowrap">
-              <h2 className="text-base sm:text-lg font-bold text-ink whitespace-nowrap shrink-0">
-                {activeTableMeta.label}
-              </h2>
-              <span className="text-[11px] font-semibold text-primary bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-100 whitespace-nowrap shrink-0">
-                {totalItems} baris dalam cakupan
-              </span>
+
+            {/* Right Toolbar Controls */}
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
+              {/* Search Input */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted/60 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value)
+                    setCurrentPage(1)
+                  }}
+                  placeholder="Cari baris..."
+                  className="h-9 w-32 sm:w-36 md:w-44 pl-8 pr-3 rounded-full border border-line bg-canvas text-ink text-xs outline-none focus:bg-surface focus:border-primary-500 focus:ring-2 focus:ring-primary-400/30 transition-all"
+                />
+              </div>
+
+              {/* Export CSV Button (Standar Terstruktur) */}
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="h-9 px-3 sm:px-3.5 rounded-full border border-line bg-surface text-ink text-xs font-semibold flex items-center gap-1.5 hover:bg-primary-50 hover:text-primary transition-colors cursor-pointer shrink-0"
+                title="Ekspor ke CSV/Excel lengkap dengan kolom Tanggal, Bulan, Minggu Ke-, serta rincian Pelean 1 & Pelean 2"
+              >
+                <Download className="w-3.5 h-3.5 text-muted" />
+                <span>Ekspor CSV</span>
+              </button>
+
+              {/* Tombol & Panel Ekspor Kustom (Kolom + Filter Distrik) */}
+              <div ref={customExportRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCustomExportOpen((prev) => !prev)
+                    setIsTableDropdownOpen(false)
+                  }}
+                  className={`h-9 px-3 sm:px-3.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all shrink-0 ${
+                    isCustomExportOpen
+                      ? 'border-primary bg-primary-50 text-primary ring-2 ring-primary-400/30'
+                      : 'border-primary-200 bg-primary-50/60 text-primary hover:bg-primary-50'
+                  }`}
+                  title="Pilih kolom tertentu (misal Pelean 1, Pelean 2, Bulan, Minggu, Tanggal) untuk diunduh"
+                >
+                  <Filter className="w-3.5 h-3.5" />
+                  <span>Ekspor Kustom</span>
+                </button>
+
+                {isCustomExportOpen && (
+                  <div className="absolute top-full right-0 mt-2 w-80 sm:w-[440px] bg-surface rounded-2xl shadow-xl border border-line p-4 z-50 text-left">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line">
+                      <div>
+                        <div className="text-xs font-extrabold text-ink">
+                          Ekspor CSV / Excel Kustom
+                        </div>
+                        <div className="text-[11px] text-muted">
+                          Pilih kolom & filter data untuk tabel {activeTableMeta.label}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsCustomExportOpen(false)}
+                        className="p-1 rounded-lg text-muted hover:text-ink hover:bg-canvas cursor-pointer"
+                        aria-label="Tutup panel ekspor kustom"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* Filter Distrik & Cakupan Baris */}
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-bold text-ink mb-1">
+                          Filter Distrik
+                        </label>
+                        <select
+                          value={exportDistrikFilter}
+                          onChange={(e) => setExportDistrikFilter(e.target.value)}
+                          className="w-full h-8 px-2.5 rounded-xl bg-canvas border border-line text-xs font-semibold text-ink outline-none focus:border-primary"
+                        >
+                          <option value="ALL">Semua Distrik</option>
+                          {availableExportDistriks.map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-ink mb-1">
+                          Sumber Baris
+                        </label>
+                        <select
+                          value={exportScope}
+                          onChange={(e) => setExportScope(e.target.value)}
+                          className="w-full h-8 px-2.5 rounded-xl bg-canvas border border-line text-xs font-semibold text-ink outline-none focus:border-primary"
+                        >
+                          <option value="filtered">Data Terfilter ({filteredData.length})</option>
+                          <option value="selected" disabled={selectedRows.size === 0}>
+                            Baris Dicentang ({selectedRows.size})
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Pilihan Kolom */}
+                    <div className="mt-3">
+                      <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                        <span className="text-[11px] font-bold text-ink">
+                          Pilih Kolom ({selectedExportColumns.length}/{currentExportColumns.length})
+                        </span>
+                        <div className="flex items-center gap-2 text-[11px] font-semibold">
+                          <button
+                            type="button"
+                            onClick={applyPeleanAndTimePreset}
+                            className="text-primary hover:underline cursor-pointer"
+                            title="Pilih kolom Waktu (Tanggal, Bulan, Minggu) serta rincian Pelean 1 & Pelean 2"
+                          >
+                            Pelean 1 & 2 + Waktu
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedExportColumns(currentExportColumns.map((c) => c.key))
+                            }
+                            className="text-muted hover:text-ink cursor-pointer"
+                          >
+                            Semua
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedExportColumns([])}
+                            className="text-muted hover:text-ink cursor-pointer"
+                          >
+                            Kosongkan
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="max-h-48 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-canvas/60 p-2 rounded-xl border border-line">
+                        {currentExportColumns.map((col) => {
+                          const checked = selectedExportColumns.includes(col.key)
+                          return (
+                            <label
+                              key={col.key}
+                              className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+                                checked
+                                  ? 'bg-primary-50 text-primary font-bold'
+                                  : 'text-ink hover:bg-surface'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleExportColumn(col.key)}
+                                className="rounded border-line accent-primary cursor-pointer"
+                              />
+                              <span className="truncate" title={col.label}>
+                                {col.label}
+                              </span>
+                            </label>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Footer Aksi Unduh */}
+                    <div className="mt-3.5 pt-2.5 border-t border-line flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-muted">
+                        {customExportCandidateRows.length} baris · {selectedExportColumns.length} kolom
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCustomExportCSV}
+                        disabled={
+                          selectedExportColumns.length === 0 ||
+                          customExportCandidateRows.length === 0
+                        }
+                        className="h-8 px-3.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-opacity"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Unduh CSV Kustom</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Dropdown "Tabel ditampilkan" */}
+              <div ref={dropdownRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsTableDropdownOpen(!isTableDropdownOpen)
+                    setIsCustomExportOpen(false)
+                  }}
+                  className={`h-9 px-3 sm:px-3.5 rounded-full border text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all max-w-[200px] sm:max-w-[250px] ${
+                    isTableDropdownOpen
+                      ? 'border-primary ring-2 ring-primary-400/30 bg-surface text-primary'
+                      : 'border-line bg-surface text-ink hover:border-primary-300'
+                  }`}
+                  title={`Tabel: ${activeTableMeta.label}`}
+                >
+                  <TableIcon className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span className="truncate">Tabel: {activeTableMeta.label}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-muted transition-transform shrink-0 ${
+                      isTableDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* Panel Dropdown */}
+                {isTableDropdownOpen && (
+                  <div className="absolute top-full right-0 mt-2 w-80 bg-surface rounded-2xl shadow-xl border border-line p-2 z-50 animate-in fade-in duration-100 max-h-[420px] overflow-y-auto">
+                    <div className="text-[11px] font-bold text-muted px-3 py-1.5 uppercase tracking-wider">
+                      Pilih Tabel Data
+                    </div>
+                    {tableList.map((t) => {
+                      const isSelected = selectedTable === t.id
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => handleSelectTable(t.id)}
+                          className={`w-full flex items-start justify-between gap-2 px-3 py-2.5 rounded-xl text-xs cursor-pointer text-left transition-colors ${
+                            isSelected
+                              ? 'bg-primary-50 text-primary font-bold'
+                              : 'text-ink hover:bg-canvas'
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <TableIcon
+                              className={`w-4 h-4 mt-0.5 shrink-0 ${
+                                isSelected ? 'text-primary' : 'text-muted'
+                              }`}
+                            />
+                            <div className="min-w-0">
+                              <div className="font-semibold leading-snug">{t.label}</div>
+                              <div className="text-[11px] font-normal text-muted line-clamp-2 mt-0.5">
+                                {t.description}
+                              </div>
+                            </div>
+                          </div>
+                          {isSelected && (
+                            <Check className="w-4 h-4 text-primary stroke-[2.5] shrink-0 mt-0.5" />
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Right Toolbar Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted/60 pointer-events-none" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value)
-                  setCurrentPage(1)
-                }}
-                placeholder="Cari baris..."
-                className="h-9 w-32 sm:w-36 md:w-44 pl-8 pr-3 rounded-full border border-line bg-canvas text-ink text-xs outline-none focus:bg-surface focus:border-primary-500 focus:ring-2 focus:ring-primary-400/30 transition-all"
-              />
-            </div>
-
-            {/* Export CSV Button (Bawaan) */}
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="h-9 px-3 sm:px-3.5 rounded-full border border-line bg-surface text-ink text-xs font-semibold flex items-center gap-1.5 hover:bg-primary-50 hover:text-primary transition-colors cursor-pointer shrink-0"
-              title="Ekspor semua kolom dari data yang tampil/terpilih"
-            >
-              <Download className="w-3.5 h-3.5 text-muted" />
-              <span>Ekspor CSV</span>
-            </button>
-
-            {/* Tombol & Panel Ekspor Kustom (Kolom + Filter Distrik) */}
-            <div ref={customExportRef} className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCustomExportOpen((prev) => !prev)
-                  setIsTableDropdownOpen(false)
-                }}
-                className={`h-9 px-3 sm:px-3.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all shrink-0 ${
-                  isCustomExportOpen
-                    ? 'border-primary bg-primary-50 text-primary ring-2 ring-primary-400/30'
-                    : 'border-primary-200 bg-primary-50/60 text-primary hover:bg-primary-50'
-                }`}
-                title="Pilih kolom dan filter tertentu untuk diunduh sebagai CSV"
-              >
-                <Filter className="w-3.5 h-3.5" />
-                <span>Ekspor Kustom</span>
-              </button>
-
-              {isCustomExportOpen && (
-                <div className="absolute top-full right-0 mt-2 w-80 sm:w-96 bg-surface rounded-2xl shadow-xl border border-line p-4 z-50 text-left">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line">
-                    <div>
-                      <div className="text-xs font-extrabold text-ink">
-                        Ekspor CSV Kustom
-                      </div>
-                      <div className="text-[11px] text-muted">
-                        Pilih kolom & filter data untuk tabel {activeTableMeta.label}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsCustomExportOpen(false)}
-                      className="p-1 rounded-lg text-muted hover:text-ink hover:bg-canvas cursor-pointer"
-                      aria-label="Tutup panel ekspor kustom"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Filter Distrik & Cakupan Baris */}
-                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="block text-[11px] font-bold text-ink mb-1">
-                        Filter Distrik
-                      </label>
-                      <select
-                        value={exportDistrikFilter}
-                        onChange={(e) => setExportDistrikFilter(e.target.value)}
-                        className="w-full h-8 px-2.5 rounded-xl bg-canvas border border-line text-xs font-semibold text-ink outline-none focus:border-primary"
-                      >
-                        <option value="ALL">Semua Distrik</option>
-                        {availableExportDistriks.map((dist) => (
-                          <option key={dist} value={dist}>
-                            {dist}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-ink mb-1">
-                        Sumber Baris
-                      </label>
-                      <select
-                        value={exportScope}
-                        onChange={(e) => setExportScope(e.target.value)}
-                        className="w-full h-8 px-2.5 rounded-xl bg-canvas border border-line text-xs font-semibold text-ink outline-none focus:border-primary"
-                      >
-                        <option value="filtered">Data Terfilter ({filteredData.length})</option>
-                        <option value="selected" disabled={selectedRows.size === 0}>
-                          Baris Dicentang ({selectedRows.size})
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Pilihan Kolom */}
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[11px] font-bold text-ink">
-                        Pilih Kolom ({selectedExportColumns.length}/{currentExportColumns.length})
-                      </span>
-                      <div className="flex items-center gap-2 text-[11px] font-semibold">
-                        {selectedTable === 'RingkasanHuria' && (
-                          <button
-                            type="button"
-                            onClick={applyPeleanPemasukanPreset}
-                            className="text-primary hover:underline cursor-pointer"
-                          >
-                            Pelean & Pemasukan
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSelectedExportColumns(currentExportColumns.map((c) => c.key))
-                          }
-                          className="text-muted hover:text-ink cursor-pointer"
-                        >
-                          Semua
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedExportColumns([])}
-                          className="text-muted hover:text-ink cursor-pointer"
-                        >
-                          Kosongkan
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-2 gap-1.5 bg-canvas/60 p-2 rounded-xl border border-line">
-                      {currentExportColumns.map((col) => {
-                        const checked = selectedExportColumns.includes(col.key)
-                        return (
-                          <label
-                            key={col.key}
-                            className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
-                              checked
-                                ? 'bg-primary-50 text-primary font-bold'
-                                : 'text-ink hover:bg-surface'
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleExportColumn(col.key)}
-                              className="rounded border-line accent-primary cursor-pointer"
-                            />
-                            <span className="truncate">{col.label}</span>
-                          </label>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Footer Aksi Unduh */}
-                  <div className="mt-3.5 pt-2.5 border-t border-line flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-muted">
-                      {customExportCandidateRows.length} baris · {selectedExportColumns.length} kolom
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCustomExportCSV}
-                      disabled={
-                        selectedExportColumns.length === 0 ||
-                        customExportCandidateRows.length === 0
-                      }
-                      className="h-8 px-3.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-opacity"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Unduh CSV Kustom</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Dropdown "Tabel ditampilkan" */}
-            <div ref={dropdownRef} className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsTableDropdownOpen(!isTableDropdownOpen)
-                  setIsCustomExportOpen(false)
-                }}
-                className={`h-9 px-3 sm:px-3.5 rounded-full border text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all max-w-[180px] sm:max-w-[230px] ${
-                  isTableDropdownOpen
-                    ? 'border-primary ring-2 ring-primary-400/30 bg-surface text-primary'
-                    : 'border-line bg-surface text-ink hover:border-primary-300'
-                }`}
-                title={`Tabel: ${activeTableMeta.label}`}
-              >
-                <TableIcon className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span className="truncate">Tabel: {activeTableMeta.label}</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-muted transition-transform shrink-0 ${
-                    isTableDropdownOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-
-              {/* Panel Dropdown */}
-              {isTableDropdownOpen && (
-                <div className="absolute top-full right-0 mt-2 w-72 bg-surface rounded-2xl shadow-xl border border-line p-2 z-50 animate-in fade-in duration-100 max-h-[380px] overflow-y-auto">
-                  <div className="text-[11px] font-bold text-muted px-3 py-1.5 uppercase tracking-wider">
-                    Pilih Tabel Data
-                  </div>
-                  {tableList.map((t) => {
-                    const isSelected = selectedTable === t.id
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => handleSelectTable(t.id)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer text-left transition-colors ${
-                          isSelected
-                            ? 'bg-primary-50 text-primary font-bold'
-                            : 'text-ink hover:bg-canvas'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <TableIcon
-                            className={`w-4 h-4 ${
-                              isSelected ? 'text-primary' : 'text-muted'
-                            }`}
-                          />
-                          <span>{t.label}</span>
-                        </div>
-                        {isSelected && (
-                          <Check className="w-4 h-4 text-primary stroke-[2.5]" />
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
+          {/* Keterangan / Deskripsi Eksplisit untuk Tabel yang Sedang Dibuka */}
+          <div className="p-3 rounded-xl bg-primary-50/50 border border-primary-100 flex items-start gap-2.5 text-xs">
+            <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <div className="space-y-1 text-ink">
+              <p className="font-medium leading-relaxed">{activeTableMeta.description}</p>
+              <p className="text-[11px] text-muted leading-relaxed">
+                <strong className="text-ink">Keterangan Kolom & Ekspor:</strong> {activeTableMeta.note}
+              </p>
             </div>
           </div>
         </div>
@@ -1327,7 +1555,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                   </span>
                 )}
 
-                {/* Mode Selector Tabs (Pilihan Cepat & Ambang Batas) */}
+                {/* Mode Selector Tabs */}
                 <div className="inline-flex bg-surface rounded-xl p-0.5 border border-line shadow-2xs items-center gap-0.5">
                   <button
                     type="button"
@@ -1478,8 +1706,11 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                     {renderSortableHeader('huria', 'Gereja (Huria)', 'left', 'min-w-[160px]')}
                     {renderSortableHeader('resort', 'Resort', 'left')}
                     {renderSortableHeader('distrik', 'Distrik', 'left')}
+                    {renderSortableHeader('bulan', 'Bulan / Minggu', 'left', 'whitespace-nowrap')}
                     {renderSortableHeader('jumlahMinggu', 'Minggu', 'right', 'whitespace-nowrap')}
                     {renderSortableHeader('avgPeleanPerMinggu', 'Rata-rata / Minggu', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean1Total', 'Pelean 1 (Pusat)', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean2Total', 'Pelean 2 (Huria & Pend.)', 'right', 'whitespace-nowrap')}
                     {renderSortableHeader('totalPelean', 'Total Pelean', 'right', 'whitespace-nowrap')}
                     {renderSortableHeader('totalPemasukan', 'Total Pemasukan', 'right', 'whitespace-nowrap')}
                     {renderSortableHeader('totalSetoranPusat', 'Setoran Pusat', 'right', 'whitespace-nowrap')}
@@ -1490,11 +1721,12 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
 
                 {selectedTable === 'PemasukanJemaat' && (
                   <>
-                    {renderSortableHeader('id', 'ID', 'left', 'min-w-[140px]')}
+                    {renderSortableHeader('id', 'ID', 'left', 'min-w-[120px]')}
                     {renderSortableHeader('huria', 'Huria', 'left')}
                     {renderSortableHeader('resort', 'Resort', 'left')}
-                    {renderSortableHeader('tanggal', 'Tanggal', 'left', 'whitespace-nowrap')}
+                    {renderSortableHeader('tanggal', 'Tanggal / Minggu', 'left', 'whitespace-nowrap')}
                     {renderSortableHeader('kategori', 'Kategori', 'left')}
+                    {renderSortableHeader('kelompokPelean', 'Kelompok Pelean', 'left', 'whitespace-nowrap')}
                     {renderSortableHeader('nominal', 'Nominal', 'right', 'whitespace-nowrap')}
                     {renderSortableHeader('keterangan', 'Keterangan', 'left')}
                   </>
@@ -1505,12 +1737,14 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                     {renderSortableHeader('id', 'ID', 'left')}
                     {renderSortableHeader('huria', 'Huria', 'left')}
                     {renderSortableHeader('namaSesi', 'Sesi Ibadah', 'left')}
-                    {renderSortableHeader('tanggal', 'Tanggal', 'left', 'whitespace-nowrap')}
+                    {renderSortableHeader('tanggal', 'Tanggal / Minggu', 'left', 'whitespace-nowrap')}
                     {renderSortableHeader('jumlahHadir', 'Kehadiran', 'right', 'whitespace-nowrap')}
-                    {renderSortableHeader('pelean1a', 'Pelean 1a', 'right', 'whitespace-nowrap')}
-                    {renderSortableHeader('pelean1b', 'Pelean 1b', 'right', 'whitespace-nowrap')}
-                    {renderSortableHeader('pelean2a', 'Pelean 2a', 'right', 'whitespace-nowrap')}
-                    {renderSortableHeader('pelean2b', 'Pelean 2b', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean1a', 'Pelean 1a (Pusat)', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean1b', 'Pelean 1b (Pusat)', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean1Total', 'Subtotal Pelean 1', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean2a', 'Pelean 2a (Huria)', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean2b', 'Pelean 2b (Pendidikan)', 'right', 'whitespace-nowrap')}
+                    {renderSortableHeader('pelean2Total', 'Subtotal Pelean 2', 'right', 'whitespace-nowrap')}
                     {renderSortableHeader('totalPelean', 'Total Pelean', 'right', 'whitespace-nowrap')}
                   </>
                 )}
@@ -1520,6 +1754,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                     {renderSortableHeader('id', 'ID Alokasi', 'left')}
                     {renderSortableHeader('huria', 'Huria', 'left')}
                     {renderSortableHeader('idTransaksi', 'ID Transaksi', 'left')}
+                    {renderSortableHeader('tanggal', 'Tanggal / Minggu', 'left', 'whitespace-nowrap')}
                     {renderSortableHeader('peruntukan', 'Peruntukan', 'left')}
                     {renderSortableHeader('nominal', 'Nominal', 'right', 'whitespace-nowrap')}
                   </>
@@ -1530,7 +1765,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                     {renderSortableHeader('id', 'ID Setoran', 'left')}
                     {renderSortableHeader('huria', 'Huria', 'left')}
                     {renderSortableHeader('periode', 'Periode', 'left')}
-                    {renderSortableHeader('tanggalSetor', 'Tanggal Setor', 'left', 'whitespace-nowrap')}
+                    {renderSortableHeader('tanggalSetor', 'Tanggal / Minggu Setor', 'left', 'whitespace-nowrap')}
                     {renderSortableHeader('totalSetoran', 'Total Setoran', 'right', 'whitespace-nowrap')}
                   </>
                 )}
@@ -1541,6 +1776,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                     {renderSortableHeader('huria', 'Huria', 'left')}
                     {renderSortableHeader('idSetoran', 'ID Setoran', 'left')}
                     {renderSortableHeader('idAlokasi', 'ID Alokasi', 'left')}
+                    {renderSortableHeader('tanggal', 'Tanggal / Minggu', 'left', 'whitespace-nowrap')}
                     {renderSortableHeader('nominalDilunasi', 'Nominal Dilunasi', 'right', 'whitespace-nowrap')}
                   </>
                 )}
@@ -1568,7 +1804,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
             <tbody className="divide-y divide-line">
               {paginatedData.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-muted">
+                  <td colSpan={14} className="py-12 text-center text-muted">
                     Tidak ada data yang sesuai dengan pencarian atau filter aktif
                   </td>
                 </tr>
@@ -1600,6 +1836,10 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                           </td>
                           <td className="p-3 text-muted">{row.resort}</td>
                           <td className="p-3 text-muted">{row.distrik}</td>
+                          <td className="p-3 whitespace-nowrap">
+                            <div className="font-semibold text-ink">{row.bulan}</div>
+                            <div className="text-[11px] text-muted">{row.mingguKe}</div>
+                          </td>
                           <td className="p-3 text-right text-muted tabular-nums font-medium whitespace-nowrap">
                             {row.jumlahMinggu} Minggu
                           </td>
@@ -1611,6 +1851,24 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                             }`}
                           >
                             {formatRupiah(row.avgPeleanPerMinggu)}
+                          </td>
+                          <td
+                            className={`p-3 text-right tabular-nums whitespace-nowrap ${
+                              selectedMetric === 'pelean1Total'
+                                ? 'font-extrabold text-primary bg-primary-50/50'
+                                : 'font-semibold text-blue-700'
+                            }`}
+                          >
+                            {formatRupiah(row.pelean1Total)}
+                          </td>
+                          <td
+                            className={`p-3 text-right tabular-nums whitespace-nowrap ${
+                              selectedMetric === 'pelean2Total'
+                                ? 'font-extrabold text-primary bg-primary-50/50'
+                                : 'font-semibold text-emerald-700'
+                            }`}
+                          >
+                            {formatRupiah(row.pelean2Total)}
                           </td>
                           <td
                             className={`p-3 text-right tabular-nums whitespace-nowrap ${
@@ -1671,13 +1929,19 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                           <td className="p-3 font-mono text-muted">#{row.id}</td>
                           <td className="p-3 font-semibold text-ink">{row.huria}</td>
                           <td className="p-3 text-muted">{row.resort}</td>
-                          <td className="p-3 text-muted">{formatDate(row.tanggal)}</td>
+                          <td className="p-3 whitespace-nowrap">
+                            <div className="font-semibold text-ink">{formatDate(row.tanggal)}</div>
+                            <div className="text-[11px] text-muted">
+                              {row.bulan} · {row.mingguKe}
+                            </div>
+                          </td>
                           <td className="p-3">
                             <span className="inline-flex px-2.5 py-0.5 rounded-full bg-primary-50 border border-primary-100 text-[11px] font-semibold text-primary">
                               {row.kategori}
                             </span>
                           </td>
-                          <td className="p-3 text-right font-bold text-ink bg-primary-50/30">
+                          <td className="p-3 text-muted whitespace-nowrap">{row.kelompokPelean}</td>
+                          <td className="p-3 text-right font-bold text-ink bg-primary-50/30 whitespace-nowrap">
                             {formatRupiah(row.nominal)}
                           </td>
                           <td className="p-3 text-muted">{row.keterangan || '-'}</td>
@@ -1689,9 +1953,14 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                           <td className="p-3 font-mono text-muted">#{row.id}</td>
                           <td className="p-3 font-semibold text-ink">{row.huria}</td>
                           <td className="p-3 font-medium text-ink">{row.namaSesi}</td>
-                          <td className="p-3 text-muted">{formatDate(row.tanggal)}</td>
+                          <td className="p-3 whitespace-nowrap">
+                            <div className="font-semibold text-ink">{formatDate(row.tanggal)}</div>
+                            <div className="text-[11px] text-muted">
+                              {row.bulan} · {row.mingguKe}
+                            </div>
+                          </td>
                           <td
-                            className={`p-3 text-right font-semibold ${
+                            className={`p-3 text-right font-semibold whitespace-nowrap ${
                               selectedMetric === 'jumlahHadir'
                                 ? 'text-primary font-bold bg-primary-50/50'
                                 : 'text-ink'
@@ -1700,7 +1969,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                             {row.jumlahHadir} Jiwa
                           </td>
                           <td
-                            className={`p-3 text-right ${
+                            className={`p-3 text-right whitespace-nowrap ${
                               selectedMetric === 'pelean1a'
                                 ? 'font-bold text-primary bg-primary-50/50'
                                 : 'text-muted'
@@ -1709,7 +1978,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                             {formatRupiah(row.pelean1a)}
                           </td>
                           <td
-                            className={`p-3 text-right ${
+                            className={`p-3 text-right whitespace-nowrap ${
                               selectedMetric === 'pelean1b'
                                 ? 'font-bold text-primary bg-primary-50/50'
                                 : 'text-muted'
@@ -1718,7 +1987,16 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                             {formatRupiah(row.pelean1b)}
                           </td>
                           <td
-                            className={`p-3 text-right ${
+                            className={`p-3 text-right font-bold whitespace-nowrap ${
+                              selectedMetric === 'pelean1Total'
+                                ? 'text-primary bg-primary-50/50'
+                                : 'text-blue-700 bg-blue-50/30'
+                            }`}
+                          >
+                            {formatRupiah(row.pelean1Total)}
+                          </td>
+                          <td
+                            className={`p-3 text-right whitespace-nowrap ${
                               selectedMetric === 'pelean2a'
                                 ? 'font-bold text-primary bg-primary-50/50'
                                 : 'text-muted'
@@ -1727,7 +2005,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                             {formatRupiah(row.pelean2a)}
                           </td>
                           <td
-                            className={`p-3 text-right ${
+                            className={`p-3 text-right whitespace-nowrap ${
                               selectedMetric === 'pelean2b'
                                 ? 'font-bold text-primary bg-primary-50/50'
                                 : 'text-muted'
@@ -1736,7 +2014,16 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                             {formatRupiah(row.pelean2b)}
                           </td>
                           <td
-                            className={`p-3 text-right font-bold ${
+                            className={`p-3 text-right font-bold whitespace-nowrap ${
+                              selectedMetric === 'pelean2Total'
+                                ? 'text-primary bg-primary-50/50'
+                                : 'text-emerald-700 bg-emerald-50/30'
+                            }`}
+                          >
+                            {formatRupiah(row.pelean2Total)}
+                          </td>
+                          <td
+                            className={`p-3 text-right font-bold whitespace-nowrap ${
                               selectedMetric === 'totalPelean'
                                 ? 'text-primary bg-primary-50/50'
                                 : 'text-ink'
@@ -1752,6 +2039,12 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                           <td className="p-3 font-mono text-muted">#{row.id}</td>
                           <td className="p-3 font-semibold text-ink">{row.huria}</td>
                           <td className="p-3 font-mono text-muted">#{row.idTransaksi}</td>
+                          <td className="p-3 whitespace-nowrap">
+                            <div className="font-semibold text-ink">{row.tanggal}</div>
+                            <div className="text-[11px] text-muted">
+                              {row.bulan} · {row.mingguKe}
+                            </div>
+                          </td>
                           <td className="p-3">
                             <span
                               className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
@@ -1763,7 +2056,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                               {row.peruntukan}
                             </span>
                           </td>
-                          <td className="p-3 text-right font-bold text-ink bg-primary-50/30">
+                          <td className="p-3 text-right font-bold text-ink bg-primary-50/30 whitespace-nowrap">
                             {formatRupiah(row.nominal)}
                           </td>
                         </>
@@ -1774,8 +2067,13 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                           <td className="p-3 font-mono text-muted">#{row.id}</td>
                           <td className="p-3 font-semibold text-ink">{row.huria}</td>
                           <td className="p-3 text-muted">{row.periode}</td>
-                          <td className="p-3 text-muted">{formatDate(row.tanggalSetor)}</td>
-                          <td className="p-3 text-right font-bold text-primary bg-primary-50/30">
+                          <td className="p-3 whitespace-nowrap">
+                            <div className="font-semibold text-ink">{formatDate(row.tanggalSetor)}</div>
+                            <div className="text-[11px] text-muted">
+                              {row.bulan} · {row.mingguKe}
+                            </div>
+                          </td>
+                          <td className="p-3 text-right font-bold text-primary bg-primary-50/30 whitespace-nowrap">
                             {formatRupiah(row.totalSetoran)}
                           </td>
                         </>
@@ -1787,7 +2085,13 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
                           <td className="p-3 font-semibold text-ink">{row.huria}</td>
                           <td className="p-3 font-mono text-muted">#{row.idSetoran}</td>
                           <td className="p-3 font-mono text-muted">#{row.idAlokasi}</td>
-                          <td className="p-3 text-right font-bold text-primary bg-primary-50/30">
+                          <td className="p-3 whitespace-nowrap">
+                            <div className="font-semibold text-ink">{row.tanggal}</div>
+                            <div className="text-[11px] text-muted">
+                              {row.bulan} · {row.mingguKe}
+                            </div>
+                          </td>
+                          <td className="p-3 text-right font-bold text-primary bg-primary-50/30 whitespace-nowrap">
                             {formatRupiah(row.nominalDilunasi)}
                           </td>
                         </>
@@ -1820,7 +2124,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
 
         {/* 4. PAGINATION FOOTER */}
         <div className="p-4 border-t border-line flex flex-wrap items-center justify-between gap-3 rounded-b-2xl">
-          {/* Info & Rows per page */}
           <div className="flex items-center gap-4">
             <span className="text-xs text-muted">
               Menampilkan {totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} -{' '}
@@ -1845,9 +2148,7 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
             </div>
           </div>
 
-          {/* Page buttons */}
           <div className="flex items-center gap-1.5">
-            {/* Prev */}
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
@@ -1856,7 +2157,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            {/* Page number buttons */}
             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
               let pageNum = i + 1
               if (totalPages > 5 && currentPage > 3) {
@@ -1880,7 +2180,6 @@ export const DataTabelPage = ({ wilayahData = [], filters }) => {
               )
             })}
 
-            {/* Next */}
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
