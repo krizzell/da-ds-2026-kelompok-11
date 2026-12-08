@@ -1,19 +1,17 @@
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   LayoutDashboard,
   GitCompare,
   BarChart3,
   TableProperties,
-  Settings,
-  Shield,
+  Tags,
+  Wallet,
+  Target,
+  TrendingDown,
   Building,
   LogOut,
   ChevronLeft,
   ChevronRight,
-  Layers,
-  BookOpenText,
-  BrainCircuit,
-  CalendarClock,
 } from 'lucide-react'
 
 export const Sidebar = ({
@@ -24,68 +22,32 @@ export const Sidebar = ({
   isMobileOpen,
   onCloseMobile,
 }) => {
-  const { isSuperAdmin, isAdmin, user, logout } = useAuth()
+  const { user, logout } = useAuth()
 
   const navItems = [
     {
       id: 'dashboard',
       label: 'Dashboard',
       icon: LayoutDashboard,
-      roles: ['SuperAdmin', 'Admin'],
     },
     {
       id: 'tabel',
       label: 'Data tabel',
       icon: TableProperties,
-      roles: ['SuperAdmin', 'Admin'],
     },
     {
       id: 'studio',
       label: 'Visualisasi',
       icon: BarChart3,
-      roles: ['SuperAdmin', 'Admin'],
     },
-    {
-      id: 'storytelling',
-      label: 'Storytelling',
-      icon: BookOpenText,
-      roles: ['SuperAdmin', 'Admin'],
-    },
-    {
-      id: 'model',
-      label: 'Prediksi Pelean (ML)',
-      icon: BrainCircuit,
-      roles: ['SuperAdmin', 'Admin'],
-    },
-    {
-      id: 'kewajiban',
-      label: 'Monitoring Setoran',
-      icon: CalendarClock,
-      roles: ['SuperAdmin', 'Admin'],
-    },
-    {
-      id: 'perbandingan',
-      label: 'Wilayah & Huria',
-      icon: GitCompare,
-      roles: ['SuperAdmin', 'Admin'],
-    },
-    {
-      id: 'kelola-wilayah',
-      label: 'Kelola Wilayah',
-      icon: Layers,
-      roles: ['SuperAdmin'],
-    },
-    {
-      id: 'manajemen',
-      label: 'Kelola Data Huria',
-      icon: Settings,
-      roles: ['Admin'],
-    },
+    { id: 'kategori', label: 'Kelola Kategori', icon: Tags },
+    { id: 'keuangan', label: 'Kelola Keuangan', icon: Wallet },
+    { id: 'anggaran', label: 'Anggaran & Target', icon: Target },
+    { id: 'prediksi-target', label: 'Prediksi Target', icon: TrendingDown },
+    { id: 'perbandingan', label: 'Wilayah & Huria', icon: GitCompare },
   ]
 
-  const visibleItems = navItems.filter((item) =>
-    item.roles.includes(user?.role)
-  )
+  const visibleItems = navItems
 
   const handleNavClick = (tabId) => {
     onSelectTab(tabId)
@@ -119,7 +81,7 @@ export const Sidebar = ({
                 HKBP
               </div>
               <div className="text-xs text-primary-200/70 font-medium whitespace-nowrap">
-                Pelaporan Keuangan
+                Huria
               </div>
             </div>
           )}
@@ -142,22 +104,7 @@ export const Sidebar = ({
       {!isCollapsed && (
         <div className="p-3">
           <div className="p-3 rounded-xl bg-white/10 border border-white/20 backdrop-blur-xs flex items-center gap-3 shadow-xs">
-            {isSuperAdmin ? (
-              <>
-                <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0 border border-white/30 shadow-xs">
-                  <Shield className="w-5 h-5 text-white" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white leading-tight">
-                    Kantor Pusat
-                  </div>
-                  <div className="text-[11px] text-white/80 font-medium mt-0.5">
-                    Akses Semua Wilayah
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
+            <>
                 <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0 border border-white/30 shadow-xs">
                   <Building className="w-5 h-5 text-white" />
                 </div>
@@ -170,7 +117,6 @@ export const Sidebar = ({
                   </div>
                 </div>
               </>
-            )}
           </div>
         </div>
       )}
@@ -243,7 +189,7 @@ export const Sidebar = ({
                   {user?.nama || 'Pengguna HKBP'}
                 </div>
                 <div className="text-[10px] text-white/80 font-medium truncate">
-                  {user?.role === 'SuperAdmin' ? 'Super Admin' : user?.namaHuria || 'Admin Huria'}
+                  {user?.namaHuria || 'Huria'}
                 </div>
               </div>
             )}
