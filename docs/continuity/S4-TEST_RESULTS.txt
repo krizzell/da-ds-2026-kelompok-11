@@ -1,0 +1,11 @@
+S4 — evidence, 11 Dec 2026. Local AI environment, not PM Windows acceptance.
+Baseline reconstructed exact: 481 files; CRC checked all archives.
+Source workbook hashes: weekly efd772f2697bfdf6019dc6061bed24e479dadea51b6fb97162bfa393124b80fb; detail acc0b8a1c8929d33247a9ee080876ee8501300fd7566e2f9da89e9220c217e2c; national d3a5678380621f626d11f2bdb5ec78e20ae4462e1beccc080f47585d15975d86.
+Actual workbook audit PASS: 1955 weekly, 130 candidate weeks, 1369 exact ordinary, 0 entirely ordinary weeks, 3 multi-report weeks, 14 source-date mismatch rows. 1489 monthly, 791 expense, 28 distinct periods. 3869 national rows, 47 months, 545529 numeric cells. Held source NOT published; opening conflict requires review.
+Go 1.23.2 exact subset 45 Go source files. `go test -count=1 -v ./internal/...` PASS: 66 main tests and 19 subtests. Includes deterministic demo, provenance, fixture snapshot, repository CAS failure/retry/bulk readback and prior domain/repository tests.
+`go test -race -count=1 -cover ./internal/...` PASS: datafinal 86.0%, domain 85.8%, repository 80.1%.
+`go vet ./internal/...` exit 0 (empty output).
+Full Go module command GOTOOLCHAIN=local go test -count=1 ./...: blocked go.mod requires go >= 1.25.6 (running go 1.23.2). New CLI Mongo driver compile/live TestFinalS4MongoIntegration not executed here; user final gate.
+Python `python -m unittest discover -s etl -p test_final_warehouse.py -v`: 9/9 PASS, allocation, coverage/null, provenance, target, reopened, EDA, legacy refusal, atomic failed refresh, reconciliation.
+Actual independent warehouse build using synthetic Go fixture + exact master + actual source audit staging: 2 owners; 506 reports; 2530 leaf rows; provenance DEMO_SYNTHETIC for fixture reports; 1955 weekly and 1489 monthly staging; 13 tables (4 dims/6 facts/2 staging/metadata); 10 EDA findings; PRAGMA integrity_check ok, foreign_key_check []. Fixture includes simulated decisions/targets for tests only, not import action. No private fixture or database included.
+Frontend `npm run test:final` 14/14 PASS. UI change only demo notice; actual Vite/browser not run. Windows PowerShell/mongodump/restore/live data import/real-source completeness and actual opening correction not verified. Last PM live accepted S1B-2B-2; later packages replace reported, acceptance deferred.

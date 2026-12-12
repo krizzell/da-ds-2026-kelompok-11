@@ -1,0 +1,20 @@
+HKBP S1A-2B-2 | 2026-12-11 | evidence
+BASELINE: 357 original files; after three applied patches 386; exact re-extraction, all CRC and previous work comparison PASS.
+PM WINDOWS (user-provided, previous checkpoint): domain 35 main+4 subtests PASS 0.195s; repository 13/13 including BSON PASS 1.060s; full go test -count=1 ./... PASS; go build ./cmd no error; MongoDB Server Running; TestFinalMongoIntegration PASS 0.19s/package 0.226s. Not new initializer test.
+CONTAINER: Go1.23.2. Module isolation includes exact domain, core repo and pure seeder plan/flow. No go.mod change in deliverable. Real master checked via HKBP_FINAL_TEST_MASTER explicit local path. First test rejected trailing whitespace in source name; fixed by allowing edge whitespace while preserving raw source, then added regression. Final tests: domain 35 main+4 subtests; core 9 main; seeder 8 main+12 subtests. All PASS. Group count 14, default categories 17 per Huria, classification rules 11; derived from actual domain. Master canonical fingerprint edaf7c123c8d774aaa541ef77dd361e19192279a50261e2261a633a1729c4f13, 34/858/3869, duplicate flags 2.
+RACE/COVER actual:
+ok  	HKBP/internal/domain/keuangan	3.758s	coverage: 83.9% of statements
+ok  	HKBP/internal/repository/keuangan	1.367s	coverage: 78.8% of statements
+ok  	HKBP/internal/seeder	3.505s	coverage: 92.9% of statements
+VET: isolation exit 0.
+GIT IGNORE: .env.keuangan.final and data/local/hierarchy.json ignored; .env.keuangan.final.example not ignored (3 checks pass).
+FULL REPO: GOTOOLCHAIN=local go test -count=1 ./... blocked: go.mod requires go >= 1.25.6 (running go 1.23.2). No real driver compile, BSON inline, bcrypt, live initializer, CLI build, or Windows PowerShell test in container. Live fixture test source included. PM must run it before actual initializer. No actual final DB creation in container or user PC by assistant.
+INSTALLER: test exact zip on baseline; see below after packaging.
+PASS dry-run no writes
+PASS apply exact 24 paths, other bytes unchanged
+PASS idempotent apply
+PASS rollback conflict refusal
+PASS rollback byte exact
+PASS conflicting baseline refused
+PASS missing prior doc refused
+PASS tampered payload refused

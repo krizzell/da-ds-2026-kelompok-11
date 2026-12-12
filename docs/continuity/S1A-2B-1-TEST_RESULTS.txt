@@ -1,0 +1,57 @@
+HKBP S1A-2B-1 — evidence, 11 Dec 2026 WIB
+
+BASELINE
+HKBP bimbingan terakhir.zip SHA256 5091f1f856a263f5b809186468103d97af5db20acd03c622d1f9c631684a257c
+S1A-1 SHA256 7d4d7df9c6068ac32f307dbb0d3644061309d2bf1576e5cc1034e897cc94b7cf
+S1A-2A SHA256 4b7172edd5f5942a61bbb2786f085a5ed456ebf548c3516f6d747c46490ff544
+CRC original + 3 nested app ZIPs and 2 previous patches PASS. Reconstructed 357 original files, 378 after overlays. All prior patch entries verified after each overlay. No direct access to PM PC; latest source equivalence checked by manifest on install.
+
+PM-PROVIDED LOG (prior S1A-2A, NOT this new package)
+35 main domain tests + 4 subtests PASS, 1.188s.
+TestFinalRulesetCannotUseLegacyStore and TestCentralStateCannotUseLegacyStore PASS, 1.029s.
+go test -count=1 ./... packages ok or no tests; build ./cmd returned no error.
+Set-Location errors due to incorrect/unset root, not code. No live Mongo/browser proof.
+
+LOCAL EXECUTED (this package, Go1.23.2 Linux)
+Isolated module HKBP go1.23.2 contains exact actual domain folder and repository core, revision types and core tests. No changes to project's go.mod/sum. Actual new engine tested with in-memory adapter (not Mongo driver or BSON). Domain pass count verified from JSON events: 35 main +4 subtests.
+=== RUN   TestFinalStorageRoundTrip
+--- PASS: TestFinalStorageRoundTrip (0.00s)
+=== RUN   TestFinalStorageApprovalPinsReopenAndRetry
+--- PASS: TestFinalStorageApprovalPinsReopenAndRetry (0.01s)
+=== RUN   TestFinalStorageTargetBasisPins
+--- PASS: TestFinalStorageTargetBasisPins (0.01s)
+=== RUN   TestFinalStorageFailedStagingAndCAS
+--- PASS: TestFinalStorageFailedStagingAndCAS (0.00s)
+=== RUN   TestFinalStorageConcurrentEditVersusApprove
+--- PASS: TestFinalStorageConcurrentEditVersusApprove (0.00s)
+=== RUN   TestFinalStorageRejectCorruptPinAndForeignRevision
+--- PASS: TestFinalStorageRejectCorruptPinAndForeignRevision (0.00s)
+=== RUN   TestFinalStorageRejectWrongModeAndForgedBefore
+--- PASS: TestFinalStorageRejectWrongModeAndForgedBefore (0.00s)
+=== RUN   TestFinalStorageLocalBudgetAndIndependentHuria
+--- PASS: TestFinalStorageLocalBudgetAndIndependentHuria (0.01s)
+=== RUN   TestFinalStorageRejectForgedDecisionAndMissingRevision
+--- PASS: TestFinalStorageRejectForgedDecisionAndMissingRevision (0.00s)
+PASS
+ok  	HKBP/internal/repository/keuangan	0.032s
+
+Race and coverage (isolated module):
+ok  	HKBP/internal/domain/keuangan	3.520s	coverage: 83.9% of statements
+ok  	HKBP/internal/repository/keuangan	1.295s	coverage: 78.8% of statements
+go vet ./... isolated: exit 0, no output.
+
+LIMITATIONS / NOT EXECUTED
+Full project command GOTOOLCHAIN=local go test -count=1 ./... exit 1:
+go: go.mod requires go >= 1.25.6 (running go 1.23.2; GOTOOLCHAIN=local)
+Automatic toolchain download encountered DNS failure to proxy.golang.org. Mongo driver deps not available in this container; mongod not available. The actual adapter compile, BSON round-trip, legacy guards in new full package, and opt-in live Mongo integration require PM's Go1.25.6/Mongo setup. Do not infer PASS from an integration test skipped due to missing URI. Frontend/build/browser and Windows installer not executed. No database created or changed, no import, no code cutover, no Git changes. Core tests do not measure production performance.
+
+INSTALLER / PACKAGE
+PASS dry-run no writes
+PASS apply exact 20 paths, other bytes unchanged
+PASS idempotent apply
+PASS rollback conflict refusal
+PASS rollback byte exact
+PASS conflicting baseline refused
+PASS missing prior doc refused
+PASS tampered payload refused
+8/8 scenarios passed on Linux using reconstructed full baseline and extracted ZIP. Final package rerun required after adding evidence; ZIP and manifest verify all bytes, no unrelated files. Windows execution still pending.

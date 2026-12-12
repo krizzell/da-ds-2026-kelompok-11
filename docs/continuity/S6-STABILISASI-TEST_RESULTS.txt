@@ -1,0 +1,27 @@
+S6-STABILISASI — actual local evidence, 11 Dec 2026
+Baseline normalized exact 500 from HKBP(1).zip + S1B-2A,2B-1,2B-2,3A,FINAL,S2-S3,S4; all archives CRC OK; every path byte-identical to S4 work.
+Go 1.23.2 isolated stdlib-only module: 66 .go files all exact byte comparison to source; 109 top-level PASS, 44 subtests PASS, 0 skipped with actual local master. Domain, repository, datafinal, HTTP core, seeder; offline export command run twice (second run to existing dir refused). Repository fixture publishes 506 reports and verifies canonical CSV against stored/readback aggregate; no real MongoDB used. Full Go module failed local version constraint, not a full compile.
+Race/coverage:
+	HKBP/cmd/export-demo-csv		coverage: 0.0% of statements
+ok  	HKBP/internal/datafinal	3.220s	coverage: 84.3% of statements
+ok  	HKBP/internal/domain/keuangan	4.984s	coverage: 85.8% of statements
+ok  	HKBP/internal/handler/keuangan	1.773s	coverage: 81.3% of statements
+ok  	HKBP/internal/repository/keuangan	2.420s	coverage: 80.1% of statements
+ok  	HKBP/internal/seeder	3.652s	coverage: 92.9% of statements
+go vet exit 0. CSV: two Go regenerated files identical bytes, 2050+480 rows; BOM/CRLF compatibility and tamper rejection tests pass. Workbook: 4+1 yearly sheets, all 20 fields and 2530 data rows verified via independent openpyxl reader, no formulas/errors; all sheets rendered/inspected; modified O2 rejected for both workbooks. Numeric allocations are snapshots of domain values, not new Excel calculations. No raw warta, private data or database in patch.
+simaremarejae_demo_2023_2026.xlsx: 2050 baris, seluruh sel cocok dengan CSV
+balige_demo_2026.xlsx: 480 baris, seluruh sel cocok dengan CSV
+DEMO WORKBOOK CHECK OK
+Node 22.16.0 npm10.9.2: final16/16, role4/4, keuangan10/10 =30 PASS, 0 failed. Active graph TypeScript syntax parser 35 JS/JSX/config, 3 assets, 0 parse/import/declaration errors (not bundler). Python DW fixture: 9 PASS.
+Local full-Go error: go: go.mod requires go >= 1.25.6 (running go 1.23.2; GOTOOLCHAIN=local)
+Local npm ci --offline ENOTCACHED zod-validation-error-4.0.2.tgz. No dependency/lockfile modifications to bypass. No actual Windows PowerShell/driver/CLI Mongo, Vite/Vitest/browser/proxy/deploy tests. Updated consolidated acceptance script and live integration fixture require PM run. No actual MongoDB change, import, backup, or bank/approval claims. Data final Balige source/combined/ETL/EDA/notebook/ML pending. Installer validation on exact baseline: eight scenarios executed, see below.
+
+1 dryrun no write PASS
+2 exact apply PASS
+3 idempotent PASS
+4 rollback conflict PASS
+5 exact rollback PASS
+6 local conflict PASS
+7 missing update refused PASS
+8 tampered payload refused PASS
+INSTALLER 8/8 PASS

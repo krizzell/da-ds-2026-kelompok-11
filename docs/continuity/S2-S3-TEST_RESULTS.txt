@@ -1,0 +1,264 @@
+S2-S3 actual test evidence; acceptance deferred, no user DB mutation.
+v22.16.0
+10.9.2
+--- Node tests (final + two legacy suites) ---
+TAP version 13
+# Subtest: legacy and canonical roles map to correct workspace; unknown role rejected
+ok 1 - legacy and canonical roles map to correct workspace; unknown role rejected
+  ---
+  duration_ms: 1.022091
+  type: 'test'
+  ...
+# Subtest: all independent sidebar routes resolve
+ok 2 - all independent sidebar routes resolve
+  ---
+  duration_ms: 2.712008
+  type: 'test'
+  ...
+# Subtest: wrong workspace and forbidden menus fall back to own dashboard
+ok 3 - wrong workspace and forbidden menus fall back to own dashboard
+  ---
+  duration_ms: 0.167613
+  type: 'test'
+  ...
+# Subtest: legacy drill-down links and new workspace links preserve identity
+ok 4 - legacy drill-down links and new workspace links preserve identity
+  ---
+  duration_ms: 0.153852
+  type: 'test'
+  ...
+# Subtest: WIB and elapsed Sunday boundary, Dec-Nov cycle
+ok 5 - WIB and elapsed Sunday boundary, Dec-Nov cycle
+  ---
+  duration_ms: 15.925775
+  type: 'test'
+  ...
+# Subtest: eligible leaves only, facility off and historical active ranges
+ok 6 - eligible leaves only, facility off and historical active ranges
+  ---
+  duration_ms: 1.491428
+  type: 'test'
+  ...
+# Subtest: prior snapshot retained even if facility now off or renamed
+ok 7 - prior snapshot retained even if facility now off or renamed
+  ---
+  duration_ms: 0.35842
+  type: 'test'
+  ...
+# Subtest: integer money validation; explicit zero versus unchecked
+ok 8 - integer money validation; explicit zero versus unchecked
+  ---
+  duration_ms: 0.340794
+  type: 'test'
+  ...
+# Subtest: null values remain unknown, zero remains known
+ok 9 - null values remain unknown, zero remains known
+  ---
+  duration_ms: 3.454707
+  type: 'test'
+  ...
+# Subtest: Huria adapter uses disjoint server series, snapshot observation key and total
+ok 10 - Huria adapter uses disjoint server series, snapshot observation key and total
+  ---
+  duration_ms: 0.249926
+  type: 'test'
+  ...
+# Subtest: Pusat adapter uses only supplied central values and separates unavailable cells
+ok 11 - Pusat adapter uses only supplied central values and separates unavailable cells
+  ---
+  duration_ms: 0.377449
+  type: 'test'
+  ...
+# Subtest: all active final route paths and foreign routes fail closed
+ok 12 - all active final route paths and foreign routes fail closed
+  ---
+  duration_ms: 0.352852
+  type: 'test'
+  ...
+# Subtest: health rejects legacy/wrong stage and strict final identity
+ok 13 - health rejects legacy/wrong stage and strict final identity
+  ---
+  duration_ms: 0.402277
+  type: 'test'
+  ...
+# Subtest: crypto request id is 32 hex and deterministic under injected test random
+ok 14 - crypto request id is 32 hex and deterministic under injected test random
+  ---
+  duration_ms: 2.889415
+  type: 'test'
+  ...
+# Subtest: client exact same-origin contract, omitted vs empty, no caller owner
+ok 15 - client exact same-origin contract, omitted vs empty, no caller owner
+  ---
+  duration_ms: 18.749601
+  type: 'test'
+  ...
+# Subtest: client denies external and legacy paths; never follows redirect
+ok 16 - client denies external and legacy paths; never follows redirect
+  ---
+  duration_ms: 0.541346
+  type: 'test'
+  ...
+# Subtest: client exposes conflict and does not retry writes
+ok 17 - client exposes conflict and does not retry writes
+  ---
+  duration_ms: 0.42454
+  type: 'test'
+  ...
+# Subtest: download checks MIME and uses safe attachment filename
+ok 18 - download checks MIME and uses safe attachment filename
+  ---
+  duration_ms: 1.895507
+  type: 'test'
+  ...
+# Subtest: null and recorded zero stay distinct
+ok 19 - null and recorded zero stay distinct
+  ---
+  duration_ms: 14.043353
+  type: 'test'
+  ...
+# Subtest: category effective dates and type
+ok 20 - category effective dates and type
+  ---
+  duration_ms: 1.109362
+  type: 'test'
+  ...
+# Subtest: edit retains historical snapshot even if category inactive
+ok 21 - edit retains historical snapshot even if category inactive
+  ---
+  duration_ms: 0.211609
+  type: 'test'
+  ...
+# Subtest: one complete form sends zero for unchecked categories
+ok 22 - one complete form sends zero for unchecked categories
+  ---
+  duration_ms: 0.178519
+  type: 'test'
+  ...
+# Subtest: plan categories active in any week
+ok 23 - plan categories active in any week
+  ---
+  duration_ms: 0.182555
+  type: 'test'
+  ...
+# Subtest: budget cap accounts for old reserve, other categories and actual
+ok 24 - budget cap accounts for old reserve, other categories and actual
+  ---
+  duration_ms: 0.16547
+  type: 'test'
+  ...
+# Subtest: chart matrix does not impute missing and preserves period order
+ok 25 - chart matrix does not impute missing and preserves period order
+  ---
+  duration_ms: 0.297208
+  type: 'test'
+  ...
+# Subtest: range validation and month title
+ok 26 - range validation and month title
+  ---
+  duration_ms: 4.114392
+  type: 'test'
+  ...
+# Subtest: new finance paths and removed routes; role isolation
+ok 27 - new finance paths and removed routes; role isolation
+  ---
+  duration_ms: 0.469718
+  type: 'test'
+  ...
+# Subtest: export column schema has all four table families
+ok 28 - export column schema has all four table families
+  ---
+  duration_ms: 0.37791
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.884795
+--- Active import graph (TypeScript syntax parser, static) ---
+Active JS/JSX/config files: 35 assets: 3
+External dependencies: @tailwindcss/vite, @vitejs/plugin-react, lucide-react, react, react-dom/client, vite
+Parse / local import / named-export / legacy-graph errors: 0
+--- Go handler fixture export (isolated backend fake repo) ---
+=== RUN   TestUIFixtureExport
+--- PASS: TestUIFixtureExport (0.04s)
+PASS
+ok  	HKBP/internal/handler/keuangan	0.039s
+--- Static component render harness (not React DOM/browser) ---
+PASS empty huria DashboardPage
+PASS empty huria DataTabelPage
+PASS empty huria StudioVisualisasiPage
+PASS empty huria KelolaKategoriPage
+PASS empty huria KelolaKeuanganPage
+PASS empty huria AnggaranPage
+PASS empty huria FasilitasGerejaPage
+PASS empty huria WilayahLevelPage
+PASS empty pusat DashboardPage
+PASS empty pusat DataTabelPage
+PASS empty pusat StudioVisualisasiPage
+PASS empty pusat KelolaPelaporanPage
+PASS empty pusat TargetPage
+PASS empty pusat KelolaWilayahPage
+PASS empty pusat WilayahLevelPage
+PASS populated huria DashboardPage
+PASS populated huria DataTabelPage
+PASS populated huria StudioVisualisasiPage
+PASS populated huria KelolaKategoriPage
+PASS populated huria KelolaKeuanganPage
+PASS populated huria AnggaranPage
+PASS populated huria FasilitasGerejaPage
+PASS populated huria WilayahLevelPage
+PASS populated pusat DashboardPage
+PASS populated pusat DataTabelPage
+PASS populated pusat StudioVisualisasiPage
+PASS populated pusat KelolaPelaporanPage
+PASS populated pusat TargetPage
+PASS populated pusat KelolaWilayahPage
+PASS populated pusat WilayahLevelPage
+PASS chart huria line
+PASS chart huria bar
+PASS chart huria horizontal
+PASS chart huria donut
+PASS chart huria stack
+PASS chart huria histogram
+PASS chart huria box
+PASS chart huria area
+PASS chart huria treemap
+PASS chart huria heatmap
+PASS chart huria sankey
+PASS chart huria multiples
+PASS chart pusat line
+PASS chart pusat bar
+PASS chart pusat horizontal
+PASS chart pusat donut
+PASS chart pusat stack
+PASS chart pusat histogram
+PASS chart pusat box
+PASS chart pusat area
+PASS chart pusat treemap
+PASS chart pusat heatmap
+PASS chart pusat sankey
+PASS chart pusat multiples
+PASS layout HuriaLayout
+PASS layout PusatHKBPLayout
+Static render harness: fixture-backed pages, element visits 16122 failures 0
+--- Dependency install blocker ---
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/zod-validation-error/-/zod-validation-error-4.0.2.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-11T14_14_22_251Z-debug-0.log
+Online attempt timed out after 25s. No Vite build, Vitest React or browser run. No actual MongoDB/Windows tests this package.
+--- Baseline and scope ---
+461 baseline files exact; prior S1B-FINAL overlay verified, no source backend/data/env edits. Installer verification follows.
+PASS dry-run no writes
+PASS exact apply, unchanged files preserved
+PASS idempotent apply
+PASS rollback conflict rejected
+PASS rollback byte-exact
+PASS baseline conflict rejected
+PASS missing previous doc rejected
+PASS tampered payload rejected

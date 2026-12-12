@@ -1,0 +1,109 @@
+HKBP S1A-1 - actual execution, 11 December 2026
+Baseline SHA256 5091f1f856a263f5b809186468103d97af5db20acd03c622d1f9c631684a257c; outer+nested CRC OK
+Go environment: go1.23.2 linux/amd64; module requires 1.25.6.
+
+BASELINE DOMAIN TESTS (GO111MODULE=off GOTOOLCHAIN=local):
+=== RUN   TestCloseReopen
+--- PASS: TestCloseReopen (0.00s)
+=== RUN   TestBatchCategoryAndReport
+--- PASS: TestBatchCategoryAndReport (0.00s)
+=== RUN   TestSeriesAndCustomExport
+--- PASS: TestSeriesAndCustomExport (0.00s)
+=== RUN   TestTargetEstimateAndReminder
+--- PASS: TestTargetEstimateAndReminder (0.00s)
+=== RUN   TestExports
+--- PASS: TestExports (0.05s)
+=== RUN   TestCalendar
+--- PASS: TestCalendar (0.00s)
+=== RUN   TestReserveAndEdit
+--- PASS: TestReserveAndEdit (0.00s)
+=== RUN   TestAllocation
+--- PASS: TestAllocation (0.00s)
+=== RUN   TestNoHistoryZeros
+--- PASS: TestNoHistoryZeros (0.00s)
+=== RUN   TestBadInput
+--- PASS: TestBadInput (0.00s)
+=== RUN   TestCancelAndSummary
+--- PASS: TestCancelAndSummary (0.00s)
+=== RUN   TestRevisionPreservesHistoricCategory
+--- PASS: TestRevisionPreservesHistoricCategory (0.00s)
+=== RUN   TestRevisionAnnualExport
+--- PASS: TestRevisionAnnualExport (0.06s)
+=== RUN   TestSeed
+    seed_test.go:25: H-1657 reports=304 plans=72 closed=34 cash=71261314 reserved=2955588
+    seed_test.go:25: H-520 reports=303 plans=72 closed=34 cash=36921454 reserved=2523573
+--- PASS: TestSeed (0.07s)
+PASS
+ok  	_/mnt/data/s1a_work/base/app/backend/internal/domain/keuangan	0.172s
+
+PATCH DOMAIN TESTS (GO111MODULE=off GOTOOLCHAIN=local):
+=== RUN   TestCloseReopen
+--- PASS: TestCloseReopen (0.00s)
+=== RUN   TestBatchCategoryAndReport
+--- PASS: TestBatchCategoryAndReport (0.00s)
+=== RUN   TestSeriesAndCustomExport
+--- PASS: TestSeriesAndCustomExport (0.00s)
+=== RUN   TestTargetEstimateAndReminder
+--- PASS: TestTargetEstimateAndReminder (0.00s)
+=== RUN   TestExports
+--- PASS: TestExports (0.04s)
+=== RUN   TestFinalDefaultsAndIsolation
+--- PASS: TestFinalDefaultsAndIsolation (0.00s)
+=== RUN   TestFinalHierarchicalRowsAndFacilityOff
+--- PASS: TestFinalHierarchicalRowsAndFacilityOff (0.00s)
+=== RUN   TestFinalMixedAllocationAndCash
+--- PASS: TestFinalMixedAllocationAndCash (0.00s)
+=== RUN   TestFinalFacilityHistory
+--- PASS: TestFinalFacilityHistory (0.00s)
+=== RUN   TestFinalDirectLeafTransition
+--- PASS: TestFinalDirectLeafTransition (0.00s)
+=== RUN   TestFinalExpenseBudgetAndClosing
+--- PASS: TestFinalExpenseBudgetAndClosing (0.00s)
+=== RUN   TestFinalReactivationHistory
+--- PASS: TestFinalReactivationHistory (0.00s)
+=== RUN   TestFinalBatchAtomicity
+--- PASS: TestFinalBatchAtomicity (0.00s)
+=== RUN   TestFinalLargestRemainderProperty
+--- PASS: TestFinalLargestRemainderProperty (0.00s)
+=== RUN   TestCalendar
+--- PASS: TestCalendar (0.00s)
+=== RUN   TestReserveAndEdit
+--- PASS: TestReserveAndEdit (0.00s)
+=== RUN   TestAllocation
+--- PASS: TestAllocation (0.00s)
+=== RUN   TestNoHistoryZeros
+--- PASS: TestNoHistoryZeros (0.00s)
+=== RUN   TestBadInput
+--- PASS: TestBadInput (0.00s)
+=== RUN   TestCancelAndSummary
+--- PASS: TestCancelAndSummary (0.00s)
+=== RUN   TestRevisionPreservesHistoricCategory
+--- PASS: TestRevisionPreservesHistoricCategory (0.00s)
+=== RUN   TestRevisionAnnualExport
+--- PASS: TestRevisionAnnualExport (0.05s)
+=== RUN   TestSeed
+    seed_test.go:25: H-1657 reports=304 plans=72 closed=34 cash=71261314 reserved=2955588
+    seed_test.go:25: H-520 reports=303 plans=72 closed=34 cash=36921454 reserved=2523573
+--- PASS: TestSeed (0.06s)
+PASS
+ok  	_/mnt/data/s1a_work/work/app/backend/internal/domain/keuangan	0.163s
+
+Race+coverage: exit 0; statements 82.6%; 23 named tests, 1000 seeded property scenarios inside TestFinalLargestRemainderProperty.
+go vet domain: exit 0, no diagnostics.
+
+FULL MODULE TEST ATTEMPT (GOTOOLCHAIN=local go test ./...): exit 1
+go: go.mod requires go >= 1.25.6 (running go 1.23.2; GOTOOLCHAIN=local)
+Automatic toolchain download also blocked by DNS/network. No modification to go.mod/go.sum.
+Store gate test is included but not executed; full backend build/MongoDB/API/browser not tested.
+No frontend, ETL, model or database changed. No actual MongoDB created. Legacy seed fixture outputs match original.
+Git ignore checks in disposable repo: 4 protected paths ignored; 4 sample/model paths not ignored; exit 0.
+
+Installer integration in disposable baseline copy (Python standard library, Linux):
+PASS dry-run read-only (26 files)
+PASS apply all payload files verified
+PASS repeat install idempotent
+PASS rollback restores original hashes and removes new files
+PASS modified baseline rejected, no partial writes
+PASS optional prior PG003 absent accepted
+PASS tampered payload rejected before writes
+Windows PowerShell wrapper commands and Windows filesystem behavior not executed here.

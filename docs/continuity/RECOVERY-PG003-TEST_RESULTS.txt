@@ -1,0 +1,19 @@
+RECOVERY-PG003 - evidence actual executed locally
+Baseline actual normalized 516 files, outer and nested CRC verified during audit, exact source from current upload; reference baseline 357. Previous accepted S6 user log: 131 main+49 sub Go PASS,1 legacy skip,151 JS/Vitest,9 ETL,live Mongo and proxy. Applies to previous baseline only.
+New Go isolated stdlib-only: 69 source files exact byte match, 111 main PASS +44 sub PASS, no skips with model plan and master. go vet exit 0. Repository fixture model CAS failure/readback/CSV exact, no overwrite, source gross and allocation domain, old demo parity. Full module Go version blocked:
+go: go.mod requires go >= 1.25.6 (running go 1.23.2; GOTOOLCHAIN=local)
+Node 33/33 PASS (19 final +4 roles +10 keuangan); new tests historical leaf, safe route and export pin/zero/null/precision. Active import graph parsed 59 JS/JSX/config and 2 assets; no missing local imports, syntax or undeclared dependencies. This is not a bundle or browser execution. Python ETL 9 PASS. CSV 5545 Balige +2050 Simaremare, unique IDs, all four annual model sheets checked against CSV, numeric snapshots not formulas. All model sheets preview rendered and visually inspected, no altered spreadsheet values. Existing synthetic files unchanged. No MongoDB actual mutation, backup, restore, live adapter, PowerShell, Vite/Vitest, browser or deployment test in current environment. npm offline blocked by missing dependency cache; no dependency bypass or lockfile change. 
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/zod-validation-error/-/zod-validation-error-4.0.2.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-11T17_22_50_623Z-debug-0.log
+New script requires private model data before acceptance. Model data provided separately; no raw source/master/config/DB/caches included in patch. Model plan is pinned, 126 candidate weeks selected, 4 conflict weeks excluded, 79 modeled weeks, all expenses synthetic. Never certified historical complete. See active checkpoint for remaining UI and DA/DS gaps.
+Installer: 
+1 dryrun no write PASS
+2 exact apply PASS
+3 idempotent PASS
+4 rollback conflict PASS
+5 exact rollback PASS
+6 local conflict PASS
+7 missing update refused PASS
+8 tampered payload refused PASS
+INSTALLER 8/8 PASS
