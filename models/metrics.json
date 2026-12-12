@@ -1,0 +1,229 @@
+{
+  "target": "pusat_dilaporkan_rp (bulan lengkap)",
+  "seed": 11,
+  "features": [
+    "lag1",
+    "lag2",
+    "lag3",
+    "mean3",
+    "month_sin",
+    "month_cos",
+    "sundays"
+  ],
+  "first_target": "2023-04",
+  "validation": [
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03"
+  ],
+  "test": [
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "train_before_test": 72,
+  "test_rows": 16,
+  "final_fit_rows": 88,
+  "winner": "GradientBoosting",
+  "models": {
+    "LinearRegression": {
+      "validation_MAE_Rp": 16379668.883335417,
+      "fold_MAE_Rp": [
+        8651741,
+        27450392,
+        13036874
+      ],
+      "params": {},
+      "MAPE_percent": 49.3322,
+      "MAPE_n": 16,
+      "R2": -2.303013,
+      "MAE_Rp": 10660037,
+      "RMSE_Rp": 13095344
+    },
+    "RandomForest": {
+      "validation_MAE_Rp": 12943006.210900327,
+      "fold_MAE_Rp": [
+        5859535,
+        25460358,
+        7509125
+      ],
+      "params": {
+        "max_depth": 3,
+        "min_samples_leaf": 1
+      },
+      "MAPE_percent": 16.0027,
+      "MAPE_n": 16,
+      "R2": 0.492494,
+      "MAE_Rp": 4229160,
+      "RMSE_Rp": 5133129
+    },
+    "GradientBoosting": {
+      "validation_MAE_Rp": 11680434.414015656,
+      "fold_MAE_Rp": [
+        11109169,
+        19402013,
+        4530121
+      ],
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 90
+      },
+      "MAPE_percent": 11.4128,
+      "MAPE_n": 16,
+      "R2": 0.620956,
+      "MAE_Rp": 3070810,
+      "RMSE_Rp": 4436155
+    }
+  },
+  "grid": {
+    "LinearRegression": [
+      {
+        "params": {},
+        "MAE": 16379669,
+        "folds": [
+          8651741,
+          27450392,
+          13036874
+        ]
+      }
+    ],
+    "RandomForest": [
+      {
+        "params": {
+          "max_depth": 3,
+          "min_samples_leaf": 1
+        },
+        "MAE": 12943006,
+        "folds": [
+          5859535,
+          25460358,
+          7509125
+        ]
+      },
+      {
+        "params": {
+          "max_depth": 3,
+          "min_samples_leaf": 3
+        },
+        "MAE": 13314710,
+        "folds": [
+          7924575,
+          24335055,
+          7684499
+        ]
+      },
+      {
+        "params": {
+          "max_depth": 6,
+          "min_samples_leaf": 1
+        },
+        "MAE": 13387486,
+        "folds": [
+          8105901,
+          25099400,
+          6957157
+        ]
+      },
+      {
+        "params": {
+          "max_depth": 6,
+          "min_samples_leaf": 3
+        },
+        "MAE": 13385446,
+        "folds": [
+          8163099,
+          24303003,
+          7690236
+        ]
+      }
+    ],
+    "GradientBoosting": [
+      {
+        "params": {
+          "max_depth": 1,
+          "n_estimators": 40
+        },
+        "MAE": 14552515,
+        "folds": [
+          9206770,
+          18991108,
+          15459667
+        ]
+      },
+      {
+        "params": {
+          "max_depth": 1,
+          "n_estimators": 90
+        },
+        "MAE": 14954944,
+        "folds": [
+          9126133,
+          20077848,
+          15660852
+        ]
+      },
+      {
+        "params": {
+          "max_depth": 2,
+          "n_estimators": 40
+        },
+        "MAE": 12473901,
+        "folds": [
+          11457274,
+          21092968,
+          4871462
+        ]
+      },
+      {
+        "params": {
+          "max_depth": 2,
+          "n_estimators": 90
+        },
+        "MAE": 11680434,
+        "folds": [
+          11109169,
+          19402013,
+          4530121
+        ]
+      }
+    ]
+  },
+  "lag1_reference": {
+    "MAPE_percent": 23.7538,
+    "MAPE_n": 16,
+    "R2": 0.063227,
+    "MAE_Rp": 5931255,
+    "RMSE_Rp": 6973952
+  },
+  "errors_by_owner": {
+    "H-1657": {
+      "MAPE_percent": 12.0316,
+      "MAPE_n": 8,
+      "R2": -0.124258,
+      "MAE_Rp": 3984859,
+      "RMSE_Rp": 5638076
+    },
+    "H-520": {
+      "MAPE_percent": 10.794,
+      "MAPE_n": 8,
+      "R2": 0.474455,
+      "MAE_Rp": 2156762,
+      "RMSE_Rp": 2751553
+    }
+  },
+  "regime": "Simulasi 2 Huria, rolling one-step; fitur berasal dari bulan sebelum target."
+}
