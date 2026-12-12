@@ -1,0 +1,23 @@
+import {ManagedPaths,Decisions} from '../../components/final/ManagedPaths.jsx'
+import {ManagedNavigator} from '../../components/final/ManagedNavigator.jsx'
+import {useState} from 'react'
+import {PUSAT,qs} from '../../api/finalApi.js'
+import {useFinal} from '../../context/FinalSession.jsx'
+import {Heading,Panel,Field,Button,Status,Metrics,DataTable,Notice,Load,useQuery,useAction,ActionResult,Empty} from '../../components/final/Shared.jsx'
+import {dayWIB,money} from '../../lib/finalFinance.js'
+const base=PUSAT+'/reporting'
+export function KelolaPelaporanPage({path,onNavigate}) {
+ const directory=useQuery('/keuangan/hierarchy?scope=managed')
+ return <><Heading title="Kelola Pelaporan" detail="Periksa laporan pemasukan per Huria dan bulan."/><Load query={directory}>{d=><ManagedPaths directory={d} path={path} onNavigate={onNavigate}>{({h,period})=>period?<MonthReview owner={h.id} month={period}/>:<Months owner={h.id} onNavigate={onNavigate}/>}</ManagedPaths>}</Load></>
+}
+function Months({owner,onNavigate}){
+ const max=Number(dayWIB().slice(0,4)),[year,setYear]=useState(max)
+ const q=useQuery(qs(base+'/months',{huriaId:owner,year}))
+ return <Panel title="Histori laporan bulanan"><Field label="Tahun"><select value={year} onChange={e=>setYear(Number(e.target.value))}>{Array.from({length:max-2022},(_,i)=>max-i).map(v=><option key={v}>{v}</option>)}</select></Field><Load query={q}>{d=><DataTable headers={['Bulan','Status','Minggu','Dilaporkan','Diterima','Detail']} rows={d.months.map(m=>[m.month,<Status value={m.status}/>,m.reported+'/'+m.expected,money(m.reportedCentral),money(m.acceptedCentral),<Button secondary onClick={()=>onNavigate('/pelaporan/huria/'+owner+'/'+m.month)}>Lihat bulan</Button>])}/>}</Load></Panel>
+}
+function MonthReview({owner,month}){
+ const q=useQuery(qs(base+'/review',{huriaId:owner,month}))
+ return <Load query={q}>{d=><><Review key={d.review.version} data={d} reload={q.reload}/><Decisions key={d.review.version} owner={owner} reference={month}/></>}</Load>
+}
+function Review({data,reload}){const {api}=useFinal(),a=useAction(),r=data.review;const [confirm,setConfirm]=useState(false),[reason,setReason]=useState('');async function decide(reopen){await a.run(async()=>{const body={huriaId:r.huriaId,month:r.month,version:r.version,...(reopen?{reason:reason.trim()}:{reviewToken:r.reviewToken})};await api(base+(reopen?'/reopen':'/approve'),{body});reload()},reopen?'Persetujuan dibuka kembali':'Laporan diterima')}
+return <Panel title={`${data.huria.huriaName} · ${r.month}`} detail={`Review versi ${r.version} · Bagian Pusat saja`}><div><Status value={r.status}/></div><Metrics items={[{label:'Dilaporkan',value:r.reportedCentral},{label:'Diterima aktif',value:r.acceptedCentral},{label:'Laporan tersedia',text:`${r.reported}/${r.expected}`,detail:r.calendarComplete?'Bulan telah berakhir':'Bulan belum lengkap'}]}/><DataTable headers={['Minggu','Mulai','Tenggat H+3','Status','Bagian Pusat','Rincian kategori']} rows={r.weeks.map(w=>[w.week,w.start,w.deadline,<Status value={w.status}/>,money(w.central),<details><summary>{w.rows.length} rincian</summary><DataTable headers={['Kategori','Kelompok','Bagian Pusat']} rows={w.rows.map(c=>[`${c.parentName?c.parentName+' / ':''}${c.name}`,c.group,money(c.amount)])}/></details>])}/>{data.decision&&<Notice>{`Keputusan ${data.decision.state} #${data.decision.sequence} · diterima ${data.decision.acceptedAt||'—'} · oleh ${data.decision.acceptedBy||'—'}${data.decision.reopenedAt?' · dibuka kembali '+data.decision.reopenedAt+' oleh '+(data.decision.reopenedBy||'—'):''}${data.decision.reopenReason?' · alasan '+data.decision.reopenReason:''}`}</Notice>}{r.canApprove?<><Notice>Persetujuan mengakui penerimaan administratif dan mengunci pemasukan. Bukan bukti transfer bank.</Notice><label className="kf-check"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/>Saya telah memeriksa rincian laporan.</label><Button disabled={a.busy||!confirm||!r.reviewToken} onClick={()=>{setConfirm(false);decide(false)}}>Validasi dan terima</Button></>:data.canReopen?<><Field label="Alasan membuka kembali"><textarea required maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></Field><Notice>Penerimaan aktif dibatalkan sampai laporan dikoreksi dan diterima kembali. Histori tidak dihapus.</Notice><Button disabled={a.busy||!reason.trim()} onClick={()=>decide(true)}>Buka kembali persetujuan</Button></>:<Notice>Persetujuan tidak tersedia pada status ini. Lengkapi laporan dan tunggu bulan berakhir.</Notice>}<ActionResult action={a}/><Button secondary disabled={a.busy} onClick={reload}>Muat ulang review</Button></Panel>}
