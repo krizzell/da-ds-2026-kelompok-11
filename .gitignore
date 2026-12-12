@@ -1,0 +1,77 @@
+# Secrets and local environment
+.env
+**/.env
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# React/Vite
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Python
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+
+# Go build outputs
+**/tmp/
+*.exe
+*.test
+
+# Local editor/system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary generated artifacts
+*.db.tmp
+*.sqlite.tmp
+*.log
+
+# Kewajiban setoran: keluaran eksperimen sintetis (JANGAN commit data demo)
+data/synthetic/*.json
+data/processed/*demo*.db
+docs/DATA_QUALITY_REPORT_DEMO.md
+
+# Keuangan HKBP - configuration and private local data
+**/.env.keuangan
+**/.env.keuangan.*
+!**/.env.keuangan.example
+!**/.env.keuangan.final.example
+/data/local/*
+!/data/local/.gitignore
+/data/processed/warehouse_keuangan.db
+/data/processed/.warehouse-keuangan-*
+/data/exports/
+
+**/.env.local
+/data/PG003_DATA_PRIVAT.zip
+
+# PG-003 R2 · materi internal dan keluaran lokal
+**/.env.*
+!**/.env.example
+!**/.env.keuangan.example
+!**/.env.keuangan.final.example
+/data/processed/*
+/data/raw/*
+/data/sources/*
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.xlsx
+!/data/synthetic/*_demo_*.xlsx
+*.xls
+*.xlsm
+**/.ipynb_checkpoints/
+/app/backend/wilayah.json
+/data/sample/wilayah_sample.json
+/00_PANDUAN/
+/0[1-5]_*/
