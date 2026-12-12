@@ -1,0 +1,108 @@
+S1A-2A TEST EVIDENCE - 11 Dec 2026
+Scope: opt-in PG-003 domain only; no final persistence or cutover.
+Baseline: CRC 4 ZIPs OK, 357 original files byte-match, 26 prior patch entries verified.
+User evidence (S1A-1, Windows Go 1.25.6): 23 domain PASS, repository gate PASS, full test PASS, build returned without error. No current DB/browser evidence.
+Container Go 1.23.2 Linux. Domain isolated commands run in app/backend/internal/domain/keuangan; GO111MODULE=off GOTOOLCHAIN=local. 35 main tests (23 existing, 12 added), 4 nested subtests. No go.mod/go.sum changes.
+
+=== go test -count=1 -v . ===
+=== RUN   TestCentralMonthlyReadinessAndNoDoubleCounting
+--- PASS: TestCentralMonthlyReadinessAndNoDoubleCounting (0.00s)
+=== RUN   TestCentralStaleReviewAndReopen
+--- PASS: TestCentralStaleReviewAndReopen (0.00s)
+=== RUN   TestCentralExplicitZeroPartialStartAndLate
+--- PASS: TestCentralExplicitZeroPartialStartAndLate (0.00s)
+=== RUN   TestCentralLocalClosureIndependent
+--- PASS: TestCentralLocalClosureIndependent (0.00s)
+=== RUN   TestCentralProjectionAndSnapshotIsolation
+--- PASS: TestCentralProjectionAndSnapshotIsolation (0.00s)
+=== RUN   TestCentralRejectsCorruptOrDuplicateReport
+--- PASS: TestCentralRejectsCorruptOrDuplicateReport (0.00s)
+=== RUN   TestCentralLegacyGuardAndGenericCommands
+--- PASS: TestCentralLegacyGuardAndGenericCommands (0.00s)
+=== RUN   TestCentralReviewBoundToHuriaAndVersion
+--- PASS: TestCentralReviewBoundToHuriaAndVersion (0.00s)
+=== RUN   TestAnnualTargetGrowthAndBasisSnapshot
+--- PASS: TestAnnualTargetGrowthAndBasisSnapshot (0.01s)
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/decline
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/zero-base
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/zero-latest
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/extreme
+--- PASS: TestAnnualTargetDeclineZeroAndExactRounding (0.03s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/decline (0.01s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/zero-base (0.01s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/zero-latest (0.01s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/extreme (0.01s)
+=== RUN   TestAnnualTargetProgressManualAndScope
+--- PASS: TestAnnualTargetProgressManualAndScope (0.00s)
+=== RUN   TestAnnualTargetUseRecommendationAndDuplicateGuard
+--- PASS: TestAnnualTargetUseRecommendationAndDuplicateGuard (0.01s)
+=== RUN   TestCloseReopen
+--- PASS: TestCloseReopen (0.00s)
+=== RUN   TestBatchCategoryAndReport
+--- PASS: TestBatchCategoryAndReport (0.00s)
+=== RUN   TestSeriesAndCustomExport
+--- PASS: TestSeriesAndCustomExport (0.00s)
+=== RUN   TestTargetEstimateAndReminder
+--- PASS: TestTargetEstimateAndReminder (0.00s)
+=== RUN   TestExports
+--- PASS: TestExports (0.04s)
+=== RUN   TestFinalDefaultsAndIsolation
+--- PASS: TestFinalDefaultsAndIsolation (0.00s)
+=== RUN   TestFinalHierarchicalRowsAndFacilityOff
+--- PASS: TestFinalHierarchicalRowsAndFacilityOff (0.00s)
+=== RUN   TestFinalMixedAllocationAndCash
+--- PASS: TestFinalMixedAllocationAndCash (0.00s)
+=== RUN   TestFinalFacilityHistory
+--- PASS: TestFinalFacilityHistory (0.00s)
+=== RUN   TestFinalDirectLeafTransition
+--- PASS: TestFinalDirectLeafTransition (0.00s)
+=== RUN   TestFinalExpenseBudgetAndClosing
+--- PASS: TestFinalExpenseBudgetAndClosing (0.00s)
+=== RUN   TestFinalReactivationHistory
+--- PASS: TestFinalReactivationHistory (0.00s)
+=== RUN   TestFinalBatchAtomicity
+--- PASS: TestFinalBatchAtomicity (0.00s)
+=== RUN   TestFinalLargestRemainderProperty
+--- PASS: TestFinalLargestRemainderProperty (0.00s)
+=== RUN   TestCalendar
+--- PASS: TestCalendar (0.00s)
+=== RUN   TestReserveAndEdit
+--- PASS: TestReserveAndEdit (0.00s)
+=== RUN   TestAllocation
+--- PASS: TestAllocation (0.00s)
+=== RUN   TestNoHistoryZeros
+--- PASS: TestNoHistoryZeros (0.00s)
+=== RUN   TestBadInput
+--- PASS: TestBadInput (0.00s)
+=== RUN   TestCancelAndSummary
+--- PASS: TestCancelAndSummary (0.00s)
+=== RUN   TestRevisionPreservesHistoricCategory
+--- PASS: TestRevisionPreservesHistoricCategory (0.00s)
+=== RUN   TestRevisionAnnualExport
+--- PASS: TestRevisionAnnualExport (0.06s)
+=== RUN   TestSeed
+    seed_test.go:25: H-1657 reports=304 plans=72 closed=34 cash=71261314 reserved=2955588
+    seed_test.go:25: H-520 reports=303 plans=72 closed=34 cash=36921454 reserved=2523573
+--- PASS: TestSeed (0.07s)
+PASS
+ok  	_/mnt/data/s1a2_work/work/app/backend/internal/domain/keuangan	0.226s
+
+=== go test -count=1 -race -coverprofile=... . ===
+ok  	_/mnt/data/s1a2_work/work/app/backend/internal/domain/keuangan	3.517s	coverage: 83.9% of statements
+
+=== go vet . ===
+exit 0; no output
+
+=== GOTOOLCHAIN=local go test ./... ===
+go: go.mod requires go >= 1.25.6 (running go 1.23.2; GOTOOLCHAIN=local)
+
+NOT RUN: repository tests (new guard included), full build, live MongoDB, API, frontend, ETL, ML, Windows installer. Domain test version increments simulate CAS; they are not live Mongo CAS evidence. Store rejects final state; database unchanged.
+PASS 1 dry-run read-only (23 files)
+PASS 2 apply all payload files verified
+PASS 3 repeat install idempotent
+PASS 4 rollback rejects later local change without partial writes
+PASS 5 rollback restores original hashes and removes additions
+PASS 6 modified baseline rejected before writes
+PASS 7 missing prior S1A-1 documentation rejected
+PASS 8 tampered payload rejected before writes

@@ -1,0 +1,70 @@
+akun,interaksi,hasil
+BALIGE,Menu Dashboard,PASS
+BALIGE,Menu Data tabel,PASS
+BALIGE,Cari dan tampilkan hasil kosong,PASS
+BALIGE,Reset pencarian dan filter,PASS
+BALIGE,Urut nominal,PASS
+BALIGE,Menu Visualisasi,PASS
+BALIGE,Grafik Line Chart,PASS
+BALIGE,Grafik Bar Chart,PASS
+BALIGE,Grafik Horizontal Bar Chart,PASS
+BALIGE,Grafik Donut Chart,PASS
+BALIGE,Grafik Stacked Bar Chart,PASS
+BALIGE,Grafik Histogram,PASS
+BALIGE,Grafik Box Plot,PASS
+BALIGE,Grafik Area Chart,PASS
+BALIGE,Grafik Treemap,PASS
+BALIGE,Grafik Heatmap,PASS
+BALIGE,Grafik Sankey Diagram,PASS
+BALIGE,Grafik Small Multiples,PASS
+BALIGE,Custom Export,PASS
+BALIGE,Unduh workbook pilihan,PASS
+BALIGE,Menu Kelola Kategori,PASS
+BALIGE,Menu Kelola Keuangan,PASS
+BALIGE,Histori pemasukan,PASS
+BALIGE,Detail laporan,PASS
+BALIGE,Menu Anggaran,PASS
+BALIGE,Menu Fasilitas Gereja,PASS
+BALIGE,Menu Wilayah & Huria,PASS
+BALIGE,Tampilan ponsel,PASS
+PUSAT,Menu Dashboard,PASS
+PUSAT,Prediksi dari warehouse,PASS
+PUSAT,Menu Data tabel,PASS
+PUSAT,Menu Visualisasi,PASS
+PUSAT,Grafik Line chart,PASS
+PUSAT,Grafik Bar chart,PASS
+PUSAT,Grafik Horizontal bar,PASS
+PUSAT,Grafik Donut,PASS
+PUSAT,Grafik Stacked bar,PASS
+PUSAT,Grafik Histogram,PASS
+PUSAT,Grafik Box plot,PASS
+PUSAT,Grafik Area chart,PASS
+PUSAT,Grafik Treemap,PASS
+PUSAT,Grafik Heatmap,PASS
+PUSAT,Grafik Sankey,PASS
+PUSAT,Grafik Small multiples,PASS
+PUSAT,Menu Kelola Pelaporan,PASS
+PUSAT,Navigasi Distrik XI Toba Hasundutan,PASS
+PUSAT,Navigasi Resort HKBP Balige,PASS
+PUSAT,Navigasi Huria HKBP Balige,PASS
+PUSAT,Rincian bulan,PASS
+PUSAT,Menu Target,PASS
+PUSAT,Navigasi Distrik XI Toba Hasundutan,PASS
+PUSAT,Navigasi Resort HKBP Balige,PASS
+PUSAT,Navigasi Huria HKBP Balige,PASS
+PUSAT,Rincian target,PASS
+PUSAT,Menu Kelola Wilayah & Huria,PASS
+PUSAT,Navigasi Distrik XI Toba Hasundutan,PASS
+PUSAT,Navigasi Resort HKBP Balige,PASS
+PUSAT,Navigasi Huria HKBP Balige,PASS
+PUSAT,Menu Wilayah & Huria,PASS
+PUSAT,CSV ringkasan Dashboard,PASS
+PUSAT,Pusat cari dan reset,PASS
+PUSAT,Pusat urut nominal,PASS
+PUSAT,Pusat ekspor satu baris terpilih,PASS
+PUSAT,Pusat workbook 4 sheet,PASS
+SIMAREMARE,Menu Dashboard,PASS
+BALIGE,Tooltip grafik garis tampil setelah hover,PASS
+BALIGE,Klik kategori memfilter ringkasan dan grafik dari 16 seri menjadi satu,PASS
+BALIGE,Drill-down minggu menampilkan tanggal pilihan pada tabel observasi,PASS
+BALIGE,Form koreksi memvalidasi preview pada API tanpa mengubah kas,PASS

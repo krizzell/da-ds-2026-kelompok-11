@@ -1,0 +1,266 @@
+S1B-2B-1 TEST RESULTS - 11 December 2026
+PM S1B-2A acceptance: full Go no-cache PASS, final + legacy builds no error, Mongo Running; TestFinalAPIMongoIntegration PASS0.88s; TestFinalHuriaMongoIntegration PASS0.86s; package1.774s. Health final scope identity-directory-huria-commands stage S1B-2A. Initial smoke connection failure resolved by two terminals; TCP8082 true; three account login and ownership, forbidden roles, no internal fields, acceptance status-only, zero preview no writes, both finance/balance snapshots unchanged, three logout/revoke. SMOKE HURIA OK. PM evidence not direct execution by assistant.
+Exact baseline HKBP(1).zip SHA256 64d045b1c0eb35f4ed51ebe5a29b40a3cb6f6a6fda4e2361d29308b2ba2ef56b + exact S1B-2A SHA256 117f73573a2929618943f328af04a86dff933e64b56ed7a21eac4632d6449323, CRC all pass, 419 files match previous work. Isolated Go1.23.2 module subset all Go files matched byte-for-byte with work tree. 78 main and 36 subtests PASS. A test range intended to hit 60000 cap was below limit initially; corrected range, final suite PASS. Actual live adapter/driver, PowerShell and current database smoke still need Windows. Full build blocked by Go version. No DB/actual user PC/Git changes. No browser, performance or deployment claim.
+
+=== isolated go test -count=1 -v ./... ===
+=== RUN   TestCentralMonthlyReadinessAndNoDoubleCounting
+--- PASS: TestCentralMonthlyReadinessAndNoDoubleCounting (0.00s)
+=== RUN   TestCentralStaleReviewAndReopen
+--- PASS: TestCentralStaleReviewAndReopen (0.00s)
+=== RUN   TestCentralExplicitZeroPartialStartAndLate
+--- PASS: TestCentralExplicitZeroPartialStartAndLate (0.00s)
+=== RUN   TestCentralLocalClosureIndependent
+--- PASS: TestCentralLocalClosureIndependent (0.00s)
+=== RUN   TestCentralProjectionAndSnapshotIsolation
+--- PASS: TestCentralProjectionAndSnapshotIsolation (0.00s)
+=== RUN   TestCentralRejectsCorruptOrDuplicateReport
+--- PASS: TestCentralRejectsCorruptOrDuplicateReport (0.00s)
+=== RUN   TestCentralLegacyGuardAndGenericCommands
+--- PASS: TestCentralLegacyGuardAndGenericCommands (0.00s)
+=== RUN   TestCentralReviewBoundToHuriaAndVersion
+--- PASS: TestCentralReviewBoundToHuriaAndVersion (0.00s)
+=== RUN   TestAnnualTargetGrowthAndBasisSnapshot
+--- PASS: TestAnnualTargetGrowthAndBasisSnapshot (0.01s)
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/decline
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/zero-base
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/zero-latest
+=== RUN   TestAnnualTargetDeclineZeroAndExactRounding/extreme
+--- PASS: TestAnnualTargetDeclineZeroAndExactRounding (0.03s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/decline (0.01s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/zero-base (0.01s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/zero-latest (0.01s)
+    --- PASS: TestAnnualTargetDeclineZeroAndExactRounding/extreme (0.01s)
+=== RUN   TestAnnualTargetProgressManualAndScope
+--- PASS: TestAnnualTargetProgressManualAndScope (0.00s)
+=== RUN   TestAnnualTargetUseRecommendationAndDuplicateGuard
+--- PASS: TestAnnualTargetUseRecommendationAndDuplicateGuard (0.01s)
+=== RUN   TestCloseReopen
+--- PASS: TestCloseReopen (0.00s)
+=== RUN   TestBatchCategoryAndReport
+--- PASS: TestBatchCategoryAndReport (0.00s)
+=== RUN   TestSeriesAndCustomExport
+--- PASS: TestSeriesAndCustomExport (0.00s)
+=== RUN   TestTargetEstimateAndReminder
+--- PASS: TestTargetEstimateAndReminder (0.00s)
+=== RUN   TestExports
+--- PASS: TestExports (0.07s)
+=== RUN   TestFinalDefaultsAndIsolation
+--- PASS: TestFinalDefaultsAndIsolation (0.00s)
+=== RUN   TestFinalHierarchicalRowsAndFacilityOff
+--- PASS: TestFinalHierarchicalRowsAndFacilityOff (0.00s)
+=== RUN   TestFinalMixedAllocationAndCash
+--- PASS: TestFinalMixedAllocationAndCash (0.00s)
+=== RUN   TestFinalFacilityHistory
+--- PASS: TestFinalFacilityHistory (0.00s)
+=== RUN   TestFinalDirectLeafTransition
+--- PASS: TestFinalDirectLeafTransition (0.00s)
+=== RUN   TestFinalExpenseBudgetAndClosing
+--- PASS: TestFinalExpenseBudgetAndClosing (0.00s)
+=== RUN   TestFinalReactivationHistory
+--- PASS: TestFinalReactivationHistory (0.00s)
+=== RUN   TestFinalBatchAtomicity
+--- PASS: TestFinalBatchAtomicity (0.00s)
+=== RUN   TestFinalLargestRemainderProperty
+--- PASS: TestFinalLargestRemainderProperty (0.00s)
+=== RUN   TestFinalReadMissingZeroAndWIB
+--- PASS: TestFinalReadMissingZeroAndWIB (0.00s)
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/gross-week
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/gross-month
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/gross-year
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/local-week
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/local-month
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/local-year
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/central-week
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/central-month
+=== RUN   TestFinalReadHierarchySelectionAndReconciliation/central-year
+--- PASS: TestFinalReadHierarchySelectionAndReconciliation (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/gross-week (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/gross-month (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/gross-year (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/local-week (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/local-month (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/local-year (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/central-week (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/central-month (0.00s)
+    --- PASS: TestFinalReadHierarchySelectionAndReconciliation/central-year (0.00s)
+=== RUN   TestFinalReadHistoricalSnapshotsAndFacilityOff
+--- PASS: TestFinalReadHistoricalSnapshotsAndFacilityOff (0.00s)
+=== RUN   TestFinalReadCategoryIntroducedAfterReportDoesNotInventZero
+--- PASS: TestFinalReadCategoryIntroducedAfterReportDoesNotInventZero (0.00s)
+=== RUN   TestFinalDashboardComparableFullAndPartial
+--- PASS: TestFinalDashboardComparableFullAndPartial (0.00s)
+=== RUN   TestFinalDashboardZeroBaseIncompleteAndBudget
+--- PASS: TestFinalDashboardZeroBaseIncompleteAndBudget (0.00s)
+=== RUN   TestFinalReadDateAndSelectionLimits
+--- PASS: TestFinalReadDateAndSelectionLimits (0.06s)
+=== RUN   TestCalendar
+--- PASS: TestCalendar (0.00s)
+=== RUN   TestReserveAndEdit
+--- PASS: TestReserveAndEdit (0.00s)
+=== RUN   TestAllocation
+--- PASS: TestAllocation (0.00s)
+=== RUN   TestNoHistoryZeros
+--- PASS: TestNoHistoryZeros (0.00s)
+=== RUN   TestBadInput
+--- PASS: TestBadInput (0.00s)
+=== RUN   TestCancelAndSummary
+--- PASS: TestCancelAndSummary (0.00s)
+=== RUN   TestRevisionPreservesHistoricCategory
+--- PASS: TestRevisionPreservesHistoricCategory (0.00s)
+=== RUN   TestRevisionAnnualExport
+--- PASS: TestRevisionAnnualExport (0.08s)
+=== RUN   TestSeed
+    seed_test.go:25: H-1657 reports=304 plans=72 closed=34 cash=71261314 reserved=2955588
+    seed_test.go:25: H-520 reports=303 plans=72 closed=34 cash=36921454 reserved=2523573
+--- PASS: TestSeed (0.09s)
+PASS
+ok  	HKBP/internal/domain/keuangan	0.365s
+=== RUN   TestFinalAPIIdentityLifecycle
+--- PASS: TestFinalAPIIdentityLifecycle (0.00s)
+=== RUN   TestFinalAPILoginRejectsInvalidInput
+=== RUN   TestFinalAPILoginRejectsInvalidInput/malformed
+=== RUN   TestFinalAPILoginRejectsInvalidInput/trailing
+=== RUN   TestFinalAPILoginRejectsInvalidInput/role-injection
+=== RUN   TestFinalAPILoginRejectsInvalidInput/weak
+=== RUN   TestFinalAPILoginRejectsInvalidInput/long
+=== RUN   TestFinalAPILoginRejectsInvalidInput/oversize
+=== RUN   TestFinalAPILoginRejectsInvalidInput/unknown
+=== RUN   TestFinalAPILoginRejectsInvalidInput/wrong
+--- PASS: TestFinalAPILoginRejectsInvalidInput (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/malformed (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/trailing (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/role-injection (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/weak (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/long (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/oversize (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/unknown (0.00s)
+    --- PASS: TestFinalAPILoginRejectsInvalidInput/wrong (0.00s)
+=== RUN   TestFinalAPIRoleAndDirectory
+--- PASS: TestFinalAPIRoleAndDirectory (0.00s)
+=== RUN   TestFinalAPIMembershipAndDisabledRevocation
+--- PASS: TestFinalAPIMembershipAndDisabledRevocation (0.00s)
+=== RUN   TestFinalAPIFailClosedAndSafeErrors
+--- PASS: TestFinalAPIFailClosedAndSafeErrors (0.00s)
+=== RUN   TestFinalAPICORSAndNoLegacyFallback
+--- PASS: TestFinalAPICORSAndNoLegacyFallback (0.00s)
+=== RUN   TestFinalAPIDynamicHierarchyValidation
+=== RUN   TestFinalAPIDynamicHierarchyValidation/orphan
+=== RUN   TestFinalAPIDynamicHierarchyValidation/duplicate
+=== RUN   TestFinalAPIDynamicHierarchyValidation/unmanaged
+--- PASS: TestFinalAPIDynamicHierarchyValidation (0.00s)
+    --- PASS: TestFinalAPIDynamicHierarchyValidation/orphan (0.00s)
+    --- PASS: TestFinalAPIDynamicHierarchyValidation/duplicate (0.00s)
+    --- PASS: TestFinalAPIDynamicHierarchyValidation/unmanaged (0.00s)
+=== RUN   TestFinalHuriaReadOwnership
+--- PASS: TestFinalHuriaReadOwnership (0.00s)
+=== RUN   TestFinalHuriaReadStrictFilters
+--- PASS: TestFinalHuriaReadStrictFilters (0.00s)
+=== RUN   TestFinalHuriaReadReconcileAndNoWrites
+--- PASS: TestFinalHuriaReadReconcileAndNoWrites (0.00s)
+=== RUN   TestFinalHuriaOwnershipAndAllowlist
+--- PASS: TestFinalHuriaOwnershipAndAllowlist (0.00s)
+=== RUN   TestFinalHuriaStrictCommandInput
+--- PASS: TestFinalHuriaStrictCommandInput (0.00s)
+=== RUN   TestFinalHuriaCategoryLifecycle
+--- PASS: TestFinalHuriaCategoryLifecycle (0.00s)
+=== RUN   TestFinalHuriaFacilityMixedAllocation
+--- PASS: TestFinalHuriaFacilityMixedAllocation (0.00s)
+=== RUN   TestFinalHuriaInlinePreviewAndRevision
+--- PASS: TestFinalHuriaInlinePreviewAndRevision (0.00s)
+=== RUN   TestFinalHuriaExpenseBudgetAndClosure
+--- PASS: TestFinalHuriaExpenseBudgetAndClosure (0.01s)
+=== RUN   TestFinalHuriaAcceptanceAndLock
+--- PASS: TestFinalHuriaAcceptanceAndLock (0.00s)
+=== RUN   TestFinalHuriaCASAndStorageFailure
+--- PASS: TestFinalHuriaCASAndStorageFailure (0.00s)
+=== RUN   TestFinalHuriaPreviewStorageLimits
+--- PASS: TestFinalHuriaPreviewStorageLimits (0.03s)
+PASS
+ok  	HKBP/internal/handler/keuangan	0.074s
+=== RUN   TestFinalStorageRoundTrip
+--- PASS: TestFinalStorageRoundTrip (0.00s)
+=== RUN   TestFinalStorageApprovalPinsReopenAndRetry
+--- PASS: TestFinalStorageApprovalPinsReopenAndRetry (0.01s)
+=== RUN   TestFinalStorageTargetBasisPins
+--- PASS: TestFinalStorageTargetBasisPins (0.01s)
+=== RUN   TestFinalStorageFailedStagingAndCAS
+--- PASS: TestFinalStorageFailedStagingAndCAS (0.00s)
+=== RUN   TestFinalStorageConcurrentEditVersusApprove
+--- PASS: TestFinalStorageConcurrentEditVersusApprove (0.00s)
+=== RUN   TestFinalStorageRejectCorruptPinAndForeignRevision
+--- PASS: TestFinalStorageRejectCorruptPinAndForeignRevision (0.00s)
+=== RUN   TestFinalStorageRejectWrongModeAndForgedBefore
+--- PASS: TestFinalStorageRejectWrongModeAndForgedBefore (0.00s)
+=== RUN   TestFinalStorageLocalBudgetAndIndependentHuria
+--- PASS: TestFinalStorageLocalBudgetAndIndependentHuria (0.01s)
+=== RUN   TestFinalStorageRejectForgedDecisionAndMissingRevision
+--- PASS: TestFinalStorageRejectForgedDecisionAndMissingRevision (0.00s)
+PASS
+ok  	HKBP/internal/repository/keuangan	0.051s
+=== RUN   TestFinalSeedFlow
+--- PASS: TestFinalSeedFlow (0.00s)
+=== RUN   TestFinalSeedFailureGate
+=== RUN   TestFinalSeedFailureGate/inspect
+=== RUN   TestFinalSeedFailureGate/claim
+=== RUN   TestFinalSeedFailureGate/stage
+=== RUN   TestFinalSeedFailureGate/verify
+=== RUN   TestFinalSeedFailureGate/ready
+--- PASS: TestFinalSeedFailureGate (0.00s)
+    --- PASS: TestFinalSeedFailureGate/inspect (0.00s)
+    --- PASS: TestFinalSeedFailureGate/claim (0.00s)
+    --- PASS: TestFinalSeedFailureGate/stage (0.00s)
+    --- PASS: TestFinalSeedFailureGate/verify (0.00s)
+    --- PASS: TestFinalSeedFailureGate/ready (0.00s)
+=== RUN   TestFinalSeedCheckOnly
+--- PASS: TestFinalSeedCheckOnly (0.00s)
+=== RUN   TestFinalSeedPlan
+--- PASS: TestFinalSeedPlan (0.07s)
+=== RUN   TestFinalSeedRejectBadMaster
+=== RUN   TestFinalSeedRejectBadMaster/count
+=== RUN   TestFinalSeedRejectBadMaster/duplicate-id
+=== RUN   TestFinalSeedRejectBadMaster/parent-type
+=== RUN   TestFinalSeedRejectBadMaster/source-row
+=== RUN   TestFinalSeedRejectBadMaster/initial-identity
+=== RUN   TestFinalSeedRejectBadMaster/initial-path
+=== RUN   TestFinalSeedRejectBadMaster/managed-input
+--- PASS: TestFinalSeedRejectBadMaster (0.18s)
+    --- PASS: TestFinalSeedRejectBadMaster/count (0.02s)
+    --- PASS: TestFinalSeedRejectBadMaster/duplicate-id (0.03s)
+    --- PASS: TestFinalSeedRejectBadMaster/parent-type (0.01s)
+    --- PASS: TestFinalSeedRejectBadMaster/source-row (0.02s)
+    --- PASS: TestFinalSeedRejectBadMaster/initial-identity (0.02s)
+    --- PASS: TestFinalSeedRejectBadMaster/initial-path (0.02s)
+    --- PASS: TestFinalSeedRejectBadMaster/managed-input (0.02s)
+=== RUN   TestFinalSeedPreserveSourceNames
+--- PASS: TestFinalSeedPreserveSourceNames (0.03s)
+=== RUN   TestFinalSeedPasswordPolicy
+--- PASS: TestFinalSeedPasswordPolicy (0.00s)
+=== RUN   TestFinalSeedLocalMaster
+    final_plan_test.go:176: canonical SHA256 edaf7c123c8d774aaa541ef77dd361e19192279a50261e2261a633a1729c4f13, counts 34/858/3869, duplicate flags 2
+--- PASS: TestFinalSeedLocalMaster (0.02s)
+PASS
+ok  	HKBP/internal/seeder	0.305s
+
+=== isolated race + coverage ===
+ok  	HKBP/internal/domain/keuangan	4.377s	coverage: 85.8% of statements
+ok  	HKBP/internal/handler/keuangan	1.371s	coverage: 88.3% of statements
+ok  	HKBP/internal/repository/keuangan	1.394s	coverage: 78.6% of statements
+ok  	HKBP/internal/seeder	3.441s	coverage: 92.9% of statements
+
+=== isolated go vet ===
+exit 0 (no output)
+
+=== full go test (GOTOOLCHAIN=local) ===
+go: go.mod requires go >= 1.25.6 (running go 1.23.2; GOTOOLCHAIN=local)
+
+=== Installer validation ===
+PASS dry-run no writes
+PASS apply exact 27 paths, other bytes unchanged
+PASS idempotent apply
+PASS rollback conflict refusal
+PASS rollback byte exact
+PASS conflicting baseline refused
+PASS missing prior doc refused
+PASS tampered payload refused
