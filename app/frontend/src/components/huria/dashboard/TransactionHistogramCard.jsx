@@ -161,6 +161,9 @@ export function TransactionHistogramCard({ reports, month, periodLabel }) {
                 return (
                   <g
                     key={b.index}
+                    tabIndex={0}
+                    onFocus={() => setHoveredBin(idx)}
+                    onBlur={() => setHoveredBin(null)}
                     onMouseEnter={() => setHoveredBin(idx)}
                     onMouseLeave={() => setHoveredBin(null)}
                     className="cursor-pointer"

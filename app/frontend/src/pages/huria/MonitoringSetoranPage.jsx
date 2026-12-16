@@ -1,3 +1,4 @@
+import { Status } from '../../components/final/Shared.jsx'
 // Halaman mandiri untuk Huria.
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, CalendarClock, RefreshCcw, Save } from 'lucide-react'
@@ -127,7 +128,7 @@ export function MonitoringSetoranPage({ wilayahData = [] }) {
             <td className="px-3 py-2">{money(row.sisaKewajiban)}</td>
             <td className="px-3 py-2">{row.tanggalJatuhTempo || 'Belum ditentukan'}</td>
             <td className="px-3 py-2">{row.tanggalPelunasan || '—'}</td>
-            <td className="px-3 py-2">{statusText[row.status] || row.status}{row.isSynthetic && <span className="block text-amber-700 font-bold text-xs">SIMULASI</span>}</td>
+            <td className="px-3 py-2"><Status value={row.status} label={statusText[row.status] || row.status}/>{row.isSynthetic && <span className="block text-amber-700 font-bold text-xs">SIMULASI</span>}</td>
             <td className="px-3 py-2"><button type="button" className="text-primary underline" onClick={()=>pickPeriod(row)}>Atur tenggat</button></td>
           </tr>)}
           {!loading && items.length === 0 && <tr><td colSpan="8" className="p-5 text-muted text-center">Belum ada data kewajiban atau Huria belum dipilih.</td></tr>}

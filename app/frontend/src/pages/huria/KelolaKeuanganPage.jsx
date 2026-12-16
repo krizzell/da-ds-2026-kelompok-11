@@ -192,7 +192,7 @@ function FinanceBody({ state, reload, path, onNavigate, reminder }) {
 function History({ version }) {
   const [cursor, setCursor] = useState(''),
     [snapshot, setSnapshot] = useState(version)
-  const q = useQuery(qs(HURIA + '/history', { limit: 50, beforeVersion: cursor }))
+  const q = useQuery(qs(HURIA + '/history', { limit: 10, beforeVersion: cursor }))
   const s = useQuery(
     qs(HURIA + '/history/version', { version: snapshot }),
     undefined,

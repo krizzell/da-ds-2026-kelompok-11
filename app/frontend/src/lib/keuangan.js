@@ -8,7 +8,7 @@ export const monthLabel = month => new Date(`${month}-01T00:00:00Z`).toLocaleDat
 export const dateLabel = day => day ? new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—';
 export const wibMonth = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit' }).format(new Date());
 export const statusLabel = value => ({ SEDANG_BERJALAN: 'Sedang berjalan', MENUNGGU_LAPORAN: 'Menunggu laporan', JATUH_TEMPO: 'Jatuh tempo', TERLAMBAT_BELUM_LAPOR: 'Terlambat · belum lapor', TERLAMBAT_SUDAH_LAPOR: 'Terlambat · sudah lapor', TEPAT_WAKTU: 'Tepat waktu', WAKTU_TIDAK_VALID: 'Waktu tidak valid' }[value] || value || '—');
-export const statusVariant = value => value === 'TEPAT_WAKTU' ? 'success' : value?.startsWith('TERLAMBAT') ? 'danger' : value === 'JATUH_TEMPO' ? 'warning' : 'muted';
+export const statusVariant = value => value === 'TEPAT_WAKTU' ? 'success' : value?.startsWith('TERLAMBAT') ? 'danger' : (value === 'JATUH_TEMPO' || value === 'SEDANG_BERJALAN') ? 'warning' : 'muted';
 export const activeAt = (c, week) => c.from <= week && (!c.until || week < c.until);
 export const sumKnown = values => values.some(v => v != null) ? values.reduce((s, v) => s + (v ?? 0), 0) : null;
 export function moneyInput(value, max = MAX_MONEY) {

@@ -15,7 +15,7 @@ function previousMonth(day) {
   return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7)
 }
 export function Shell({ role, menus }) {
-  const { api } = useFinal(),
+  const { pending: requestCount } = useFinal(),
     local = role === 'HURIA',
     prefix = finalPath(role, 'dashboard')
   const [path, setPath] = useState(() => finalLocation(role, location.pathname)),
@@ -91,7 +91,6 @@ export function Shell({ role, menus }) {
     ['PENERIMAAN_DITERIMA', 'PENERIMAAN_DIBUKA_KEMBALI'].includes(e.action),
   )
   async function refresh() {
-    await api(local ? HURIA + '/finance' : '/keuangan/hierarchy?scope=managed')
     finance.reload()
     events.reload()
     directory.reload()
@@ -137,6 +136,7 @@ export function Shell({ role, menus }) {
         )}
         <main className="flex-1 p-5 sm:p-7 lg:p-8 w-full max-w-full">
           <div className="kf-content pb-12">
+            <div role="status" aria-live="polite" className="sticky top-0 z-20 min-h-6 pointer-events-none">{requestCount > 0 && <span className="inline-flex items-center gap-2 rounded-lg bg-white border px-3 py-1 text-xs text-primary shadow-sm"><span aria-hidden="true" className="w-3 h-3 rounded-full border-2 border-current border-r-transparent animate-spin"/>Sedang memuat atau memproses data...</span>}</div>
             <FinalBoundary key={`${path}:${rev}`}>
               <Page
                 key={`${path}:${rev}`}

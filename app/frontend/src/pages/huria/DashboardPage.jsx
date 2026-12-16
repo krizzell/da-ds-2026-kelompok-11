@@ -108,17 +108,14 @@ function HuriaDashboard({ state, onReload }) {
             m = d.month
           return (
             <>
-              <div className="kf-metrics">
-                {d.kpi.map((k, i) => (
-                  <KPI
-                    key={k.key || i}
-                    primary={i === 0}
-                    icon={kpiIcons[i % kpiIcons.length]}
-                    label={labels[k.key] || k.key}
-                    value={money(k.current)}
-                  />
-                ))}
-              </div>
+              <Metrics
+                hideNotes
+                items={d.kpi.map((k) => ({
+                  label: labels[k.key] || k.key,
+                  value: k.current,
+                  detail: null,
+                }))}
+              />
               <Panel
                 title="Kelengkapan laporan dan saldo"
                 detail={`Pembanding: ${d.comparison === 'SAME_ELAPSED_WEEKS' ? 'jumlah minggu selesai sama' : d.comparison === 'FULL_MONTH' ? 'bulan penuh' : 'belum tersedia'}. Saldo kas tercatat bukan saldo bank.`}
