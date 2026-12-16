@@ -14,3 +14,4 @@
 .kf-kpi-value{font-size:clamp(1rem,1.4vw,1.5rem);overflow-wrap:normal;word-break:normal;white-space:nowrap;letter-spacing:-.045em}
 .kf-sticky-cash{position:sticky;top:64px;z-index:20;background:var(--color-canvas,#f4f6fa);padding:8px 0;align-self:stretch}
 @media(max-width:600px){.kf-sticky-cash{gap:6px}.kf-sticky-cash>div{padding:8px}.kf-kpi-value{font-size:clamp(.75rem,3vw,1rem)}}
+.kf-status-income-danger{background:#fee2e2;color:#991b1b}.kf-status-income-warning{background:#fef9c3;color:#854d0e}

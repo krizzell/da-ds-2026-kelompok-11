@@ -1,14 +1,14 @@
 import { RangeTrend } from '../../components/final/RangeTrend.jsx'
 import { useFinal } from '../../context/FinalSession.jsx'
-import { ChartNoAxesCombined } from 'lucide-react'
+import { ChartNoAxesCombined, Wallet, ArrowDownLeft, Landmark, ArrowUpRight, Target, BarChart3 } from 'lucide-react'
 import { Card, Badge } from '../../components/ui/index.jsx'
 import { SvgLineChart } from '../../components/charts/InteractiveCharts.jsx'
 import { useState } from 'react'
 import { HURIA, qs } from '../../api/finalApi.js'
+import { KPI } from '../../components/final/Presentation.jsx'
 import {
   Heading,
   Panel,
-  Metrics,
   DataTable,
   Field,
   Status,
@@ -28,6 +28,7 @@ import {
   buildDashboardInsightsAndStory,
 } from '../../components/huria/dashboard/dashboardEda.js'
 import { monthLabel } from '../../lib/keuangan.js'
+const kpiIcons = [Wallet, ArrowDownLeft, Landmark, ArrowUpRight, Target, BarChart3]
 const labels = {
   cash: 'Uang Kas',
   gross: 'Total Pemasukan',

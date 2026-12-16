@@ -96,10 +96,12 @@ function TableWorkspace({state}) {
 
   return (
     <>
-      <Heading title="Data Tabel & Rekap" detail="Pilih kategori, periode, dan dasar nominal.">
-        <Button disabled={!q.view} onClick={()=>setExportOpen(true)}><FileSpreadsheet className="w-4 h-4"/>Custom Export Excel</Button>
-      </Heading>
-      {singleMonth && <CashStrip month={q.from.slice(0,7)} />}
+      <div className="sticky top-16 z-20 bg-canvas flex flex-col gap-6 -mx-5 px-5 sm:-mx-7 sm:px-7 lg:-mx-8 lg:px-8 pt-2 -mt-2 pb-4 -mb-4">
+        <Heading title="Data Tabel & Rekap" detail="Pilih kategori, periode, dan dasar nominal.">
+          <Button disabled={!q.view} onClick={()=>setExportOpen(true)}><FileSpreadsheet className="w-4 h-4"/>Custom Export Excel</Button>
+        </Heading>
+        {singleMonth && <CashStrip month={q.from.slice(0,7)} />}
+      </div>
 
       <Card className="rounded-2xl space-y-4">
         <div className="flex flex-wrap gap-2 items-center justify-between">
