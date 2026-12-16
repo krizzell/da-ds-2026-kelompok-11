@@ -20,7 +20,7 @@ import {
   RowDetails,
 } from '../../components/final/Shared.jsx'
 import { FinanceEditor } from '../../components/final/FinanceEditor.jsx'
-import { lastEndedSunday, sundays, INCOME, EXPENSE, money, knownSum } from '../../lib/finalFinance.js'
+import { lastEndedSunday, sundays, INCOME, EXPENSE, money, knownSum, statusText } from '../../lib/finalFinance.js'
 export function KelolaKeuanganPage({ path, onNavigate, reminder }) {
   const q = useQuery(HURIA + '/finance')
   return (
@@ -138,7 +138,7 @@ function FinanceBody({ state, reload, path, onNavigate, reminder }) {
                   w.week.id,
                   w.week.start,
                   w.week.deadline,
-                  <Status value={kind === INCOME ? w.incomeStatus : w.expenseStatus} />,
+                  kind === INCOME ? <IncomeStatus value={w.incomeStatus} /> : <Status value={w.expenseStatus} />,
                   money(kind === INCOME ? w.gross : w.expense),
                   <Button
                     secondary
@@ -269,6 +269,19 @@ function History({ version }) {
       </Load>
     </Panel>
   )
+}
+
+function IncomeStatus({ value }) {
+  const displayValue = value === 'JATUH_TEMPO' ? 'TEPAT_WAKTU' : value
+  const tone =
+    displayValue === 'TERLAMBAT_BELUM_LAPOR'
+      ? 'kf-status-income-danger'
+      : displayValue === 'TEPAT_WAKTU'
+        ? 'kf-status-ok'
+        : displayValue === 'SEDANG_BERJALAN'
+          ? 'kf-status-income-warning'
+          : ''
+  return <span className={`kf-status ${tone}`.trim()}>{statusText(displayValue)}</span>
 }
 
 function FinanceHome({ state, onNavigate }) {

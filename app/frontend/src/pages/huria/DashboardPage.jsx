@@ -1,14 +1,14 @@
 import { RangeTrend } from '../../components/final/RangeTrend.jsx'
 import { useFinal } from '../../context/FinalSession.jsx'
-import { ChartNoAxesCombined } from 'lucide-react'
+import { ChartNoAxesCombined, Wallet, ArrowDownLeft, Landmark, ArrowUpRight, Target, BarChart3 } from 'lucide-react'
 import { Card, Badge } from '../../components/ui/index.jsx'
 import { SvgLineChart } from '../../components/charts/InteractiveCharts.jsx'
 import { useState } from 'react'
 import { HURIA, qs } from '../../api/finalApi.js'
+import { KPI } from '../../components/final/Presentation.jsx'
 import {
   Heading,
   Panel,
-  Metrics,
   DataTable,
   Field,
   Status,
@@ -16,7 +16,7 @@ import {
   Load,
   useQuery,
 } from '../../components/final/Shared.jsx'
-import { kpiChange, money, coverageText, list } from '../../lib/finalFinance.js'
+import { money, coverageText, list } from '../../lib/finalFinance.js'
 import { Trend } from '../../components/final/Visuals.jsx'
 import { CategoryHorizontalBarChart } from '../../components/huria/dashboard/CategoryHorizontalBarChart.jsx'
 import { TransactionHistogramCard } from '../../components/huria/dashboard/TransactionHistogramCard.jsx'
@@ -28,6 +28,7 @@ import {
   buildDashboardInsightsAndStory,
 } from '../../components/huria/dashboard/dashboardEda.js'
 import { monthLabel } from '../../lib/keuangan.js'
+const kpiIcons = [Wallet, ArrowDownLeft, Landmark, ArrowUpRight, Target, BarChart3]
 const labels = {
   cash: 'Uang Kas',
   gross: 'Total Pemasukan',
@@ -107,13 +108,17 @@ function HuriaDashboard({ state, onReload }) {
             m = d.month
           return (
             <>
-              <Metrics
-                items={d.kpi.map((k) => ({
-                  label: labels[k.key] || k.key,
-                  value: k.current,
-                  detail: kpiChange(k),
-                }))}
-              />
+              <div className="kf-metrics">
+                {d.kpi.map((k, i) => (
+                  <KPI
+                    key={k.key || i}
+                    primary={i === 0}
+                    icon={kpiIcons[i % kpiIcons.length]}
+                    label={labels[k.key] || k.key}
+                    value={money(k.current)}
+                  />
+                ))}
+              </div>
               <Panel
                 title="Kelengkapan laporan dan saldo"
                 detail={`Pembanding: ${d.comparison === 'SAME_ELAPSED_WEEKS' ? 'jumlah minggu selesai sama' : d.comparison === 'FULL_MONTH' ? 'bulan penuh' : 'belum tersedia'}. Saldo kas tercatat bukan saldo bank.`}
