@@ -16,7 +16,7 @@ import {
   Load,
   useQuery,
 } from '../../components/final/Shared.jsx'
-import { kpiChange, money, coverageText, list } from '../../lib/finalFinance.js'
+import { money, coverageText, list } from '../../lib/finalFinance.js'
 import { Trend } from '../../components/final/Visuals.jsx'
 import { CategoryHorizontalBarChart } from '../../components/huria/dashboard/CategoryHorizontalBarChart.jsx'
 import { TransactionHistogramCard } from '../../components/huria/dashboard/TransactionHistogramCard.jsx'
@@ -108,10 +108,11 @@ function HuriaDashboard({ state, onReload }) {
           return (
             <>
               <Metrics
+                hideNotes
                 items={d.kpi.map((k) => ({
                   label: labels[k.key] || k.key,
                   value: k.current,
-                  detail: kpiChange(k),
+                  detail: null,
                 }))}
               />
               <Panel

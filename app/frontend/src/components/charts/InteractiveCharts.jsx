@@ -272,6 +272,9 @@ export const SvgLineChart = ({
               height={chartHeight + 10}
               fill="transparent"
               className="cursor-pointer"
+              tabIndex={0}
+              onFocus={() => setHoveredIdx(dIdx)}
+              onBlur={() => setHoveredIdx(null)}
               onMouseEnter={() => setHoveredIdx(dIdx)}
               onMouseLeave={() => setHoveredIdx(null)}
             />
@@ -1687,6 +1690,7 @@ export const SvgHorizontalBarChart = ({ data = [], series = [], height = 260, va
 
 // Tukey box plot: Q1, median, Q3, whisker 1.5*IQR dan outlier.
 export const SvgBoxPlotChart = ({ data = [], series = [], height = 260, valueFormatter = formatCompactRupiah }) => {
+  const [hovered, setHovered] = useState(null)
   if (!data.length) return <div className="text-xs text-muted text-center p-8">Tidak ada data untuk Box Plot.</div>
   const activeSeries = series.length ? series : [{ key: 'value', label: 'Nilai', color: 'var(--color-chart-1)' }]
   const distributions = activeSeries.map((item) => {
@@ -1708,7 +1712,7 @@ export const SvgBoxPlotChart = ({ data = [], series = [], height = 260, valueFor
     const upperBound = q3 + 1.5 * iqr
     const within = values.filter((value) => value >= lowerBound && value <= upperBound)
     return { ...item, q1, median, q3, min: within[0] ?? q1, max: within[within.length - 1] ?? q3,
-      outliers: values.filter((value) => value < lowerBound || value > upperBound), empty: false }
+      count: values.length, outliers: values.filter((value) => value < lowerBound || value > upperBound), empty: false }
   })
   const nonempty = distributions.filter((item) => !item.empty)
   if (!nonempty.length) return <div className="text-xs text-muted text-center p-8">Tidak cukup observasi untuk Box Plot.</div>
@@ -1722,7 +1726,7 @@ export const SvgBoxPlotChart = ({ data = [], series = [], height = 260, valueFor
   const y = (value) => bottom - ((value - minValue) / range) * (bottom - top)
   const step = (width - 100) / (distributions.length + 1)
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <svg viewBox={`0 0 ${width} ${Math.max(height, 260)}`} className="w-full h-auto" role="img" aria-label="Distribusi dengan kuartil dan outlier">
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
           <g key={t}><line x1="40" x2={width - 20} y1={y(minValue + range * t)} y2={y(minValue + range * t)} stroke="var(--color-line)" strokeDasharray="3 3"/>
@@ -1733,7 +1737,8 @@ export const SvgBoxPlotChart = ({ data = [], series = [], height = 260, valueFor
           const x = 55 + step * (index + 1)
           if (item.empty) return <text key={item.key} x={x} y={bottom} textAnchor="middle" fill="var(--color-muted)" className="text-[10px]">Tidak ada data</text>
           return (
-            <g key={item.key}>
+            <g key={item.key} tabIndex={0} onFocus={() => setHovered(item.key)} onBlur={() => setHovered(null)} onPointerEnter={() => setHovered(item.key)} onPointerLeave={() => setHovered(null)}>
+              <rect x={x-step/2} y={top} width={step} height={bottom-top} rx="6" fill={item.color} opacity={hovered === item.key ? .08 : 0}/>
               <line x1={x} x2={x} y1={y(item.min)} y2={y(item.max)} stroke={item.color} strokeWidth="2"/>
               <line x1={x - 14} x2={x + 14} y1={y(item.min)} y2={y(item.min)} stroke={item.color} strokeWidth="2"/>
               <line x1={x - 14} x2={x + 14} y1={y(item.max)} y2={y(item.max)} stroke={item.color} strokeWidth="2"/>
@@ -1745,6 +1750,9 @@ export const SvgBoxPlotChart = ({ data = [], series = [], height = 260, valueFor
           )
         })}
       </svg>
+      {nonempty.filter(item => item.key === hovered).map(item => <div key={item.key} role="status" className="absolute top-0 right-2 z-20 rounded-xl shadow-lg p-3 text-xs text-white pointer-events-none" style={{background:"#0f172a", maxWidth:"95%"}}>
+        <strong>{item.label}</strong><div>Observasi: {item.count}</div>{[["Whisker bawah",item.min],["Q1",item.q1],["Median",item.median],["Q3",item.q3],["Whisker atas",item.max]].map(([label,v]) => <div key={label}>{label}: {formatRupiah(v)}</div>)}<div>Outlier: {item.outliers.length}</div>
+      </div>)}
     </div>
   )
 }

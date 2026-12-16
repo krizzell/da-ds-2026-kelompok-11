@@ -1,3 +1,4 @@
+import { Status } from '../final/Shared.jsx'
 import { useState } from 'react'
 import { useFinal } from '../../context/FinalSession.jsx'
 import {
@@ -85,7 +86,7 @@ export const Navbar = ({ onRefreshData, reminders = [], onReminder, notification
             {notificationError && <p role="alert" className="text-xs text-danger">{notificationError}</p>}
             {notifications.map(n=><button key={n.version} type="button" className="block w-full text-left p-2 border-b border-line hover:bg-primary-50 text-xs" onClick={()=>{setShowReminders(false);onReminder?.(n)}}><b>{n.action==='PENERIMAAN_DITERIMA'?'Laporan diterima Pusat':'Persetujuan dibuka kembali'}</b><br/>{n.reference} · {n.at?.slice(0,10)}</button>)}
             {!reminders.length && !notifications.length && !notificationError && <p className="text-xs text-muted">Tidak ada laporan yang menunggu.</p>}
-            {reminders.map(r=><button key={r.week.id+r.kind} className="block w-full text-left p-2 border-b border-line hover:bg-primary-50 text-xs" onClick={()=>{setShowReminders(false);onReminder?.(r)}}><b>{r.kind === 'PEMASUKAN'?'Pemasukan':'Pengeluaran'} · {r.week.id}</b><br/>Tenggat {r.week.deadline} · {r.status.replaceAll('_',' ').toLowerCase()}</button>)}
+            {reminders.map(r=><button key={r.week.id+r.kind} className="block w-full text-left p-2 border-b border-line hover:bg-primary-50 text-xs" onClick={()=>{setShowReminders(false);onReminder?.(r)}}><b>{r.kind === 'PEMASUKAN'?'Pemasukan':'Pengeluaran'} · {r.week.id}</b><br/>Tenggat {r.week.deadline} · <Status value={r.status}/></button>)}
           </div></>}
         </div>
 

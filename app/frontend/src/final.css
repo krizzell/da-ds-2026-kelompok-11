@@ -7,3 +7,10 @@
 .kf-panel{padding:20px;border-radius:16px;border-color:var(--color-line);gap:16px}.kf-heading h1{font-weight:800;font-size:clamp(24px,3vw,30px)}.kf-content .kf-notice{background:var(--color-primary-50);border-color:var(--color-primary-100);color:var(--color-primary)}.kf-content .kf-error{color:var(--color-danger);background:#fff0f0;border-color:#f0c6c6}.kf-metrics{gap:16px}.kf-table-wrap table th{background:var(--color-canvas)}.kf-check-list{max-height:248px}.kf-content details summary{cursor:pointer}.kf-content .kf-table-wrap td input{min-width:90px}
 
 .kf-content details input:not([type=checkbox]),.kf-content .kf-grid>div>input{border:1px solid var(--color-line);border-radius:8px;padding:8px 10px;max-width:100%}.kf-table-wrap>div{border:0}.kf-content{font-family:var(--font-sans)}
+
+/* Tahap 09: status and sticky cash summary */
+.kf-status-late{background:#fee2e2;color:#991b1b}
+.kf-status-ongoing{background:#fef3c7;color:#854d0e}
+.kf-kpi-value{font-size:clamp(1rem,1.4vw,1.5rem);overflow-wrap:normal;word-break:normal;white-space:nowrap;letter-spacing:-.045em}
+.kf-sticky-cash{position:sticky;top:64px;z-index:20;background:var(--color-canvas,#f4f6fa);padding:8px 0;align-self:stretch}
+@media(max-width:600px){.kf-sticky-cash{gap:6px}.kf-sticky-cash>div{padding:8px}.kf-kpi-value{font-size:clamp(.75rem,3vw,1rem)}}

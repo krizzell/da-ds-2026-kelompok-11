@@ -22,7 +22,7 @@ export function KPI({ label, value, icon: Icon, primary = false, note }) { retur
     <span className={`text-xs font-semibold ${primary ? 'text-white/80' : 'text-muted'}`}>{label}</span>
     {Icon && <Icon className={`w-5 h-5 ${primary ? 'text-accent' : 'text-primary'}`}/>}
   </div>
-  <div className="text-xl xl:text-2xl font-extrabold tracking-tight tabular-nums break-words">{value}</div>
+  <div className="font-extrabold tracking-tight tabular-nums kf-kpi-value">{value}</div>
   {note && <p className={`text-xs mt-2 ${primary ? 'text-white/70' : 'text-muted'}`}>{note}</p>}
 </Card>; }
 export function KindTabs({ value, onChange }) { return <div className="flex flex-wrap gap-2" role="group" aria-label="Jenis keuangan">{[INCOME, EXPENSE].map(k => <Button type="button" key={k} variant={k === value ? 'primary' : 'outline'} aria-pressed={k === value} onClick={() => onChange(k)}>{kindLabel(k)}</Button>)}</div>; }

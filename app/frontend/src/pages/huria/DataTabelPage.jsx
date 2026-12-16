@@ -243,7 +243,7 @@ function CashStrip({ month }) {
     <Problem error={error} retry={retry} />
   ) : (
     s && (
-      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 kf-sticky-cash">
         <KPI label="Uang kas awal" value={money(s.opening)} icon={Wallet} />
         <KPI label="Pemasukan Huria" value={money(s.local)} />
         <KPI label="Pengeluaran" value={money(s.expense)} />

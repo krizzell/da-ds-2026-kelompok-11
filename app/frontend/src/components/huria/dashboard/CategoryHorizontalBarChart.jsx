@@ -122,9 +122,12 @@ export function CategoryHorizontalBarChart({ analysis, periodLabel }) {
               return (
                 <div
                   key={item.id}
+                  tabIndex={0}
+                  onFocus={() => setHoveredId(item.id)}
+                  onBlur={() => setHoveredId(null)}
                   onMouseEnter={() => setHoveredId(item.id)}
                   onMouseLeave={() => setHoveredId(null)}
-                  className={`rounded-xl p-2.5 transition-colors ${isHovered ? 'bg-primary-50/75' : ''}`}
+                  className={`relative rounded-xl p-2.5 transition-colors ${isHovered ? 'bg-primary-50/75' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-2 text-sm mb-1.5">
                     <div className="flex items-center gap-2 min-w-0">
@@ -144,6 +147,7 @@ export function CategoryHorizontalBarChart({ analysis, periodLabel }) {
                     </div>
                   </div>
 
+                  {isHovered && <div role="status" className="rounded-lg p-2 mb-2 text-xs text-white" style={{background:"#0f172a"}}><strong>{item.name}</strong><div>{item.group} · {periodLabel}</div><div>{money(item.value)} · {item.share.toFixed(1).replace(".", ",")}%</div></div>}
                   <div className="h-3.5 rounded-full bg-canvas overflow-hidden border border-line/60">
                     <div
                       className="h-full rounded-full transition-all duration-300"
